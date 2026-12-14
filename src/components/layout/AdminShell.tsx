@@ -6,9 +6,8 @@ import {
 import { useState, type ReactNode } from "react";
 import { Logo } from "@/components/ui/Logo";
 import { cn, PrototypeBanner } from "@/components/ui";
-import { NavLink } from "@/lib/nav/NavContext";
+import { NavLink, useNav } from "@/lib/nav/NavContext";
 import type { RouteKey } from "@/lib/nav/routes";
-import { mockMetaConnection } from "@/lib/mock/data";
 
 const items: { to: RouteKey; label: string; icon: typeof Users }[] = [
   { to: "admin", label: "Overview", icon: BarChart3 },
@@ -41,24 +40,61 @@ function Nav({ active, onNavigate }: { active: RouteKey; onNavigate?: () => void
   );
 }
 
-function AccountCard() {
+export interface ShellAccount {
+  /** true = Meta connected */
+  ok: boolean;
+  title: string;
+  subtitle?: string;
+}
+
+function AccountCard({ account }: { account: ShellAccount }) {
   return (
     <div className="rounded-xl border border-white/[.07] bg-ink-900 p-3">
       <div className="flex items-center gap-2 text-xs text-zinc-400">
-        <span className="h-2 w-2 rounded-full bg-emerald-400" />
-        Meta connected
+        <span className={cn("h-2 w-2 rounded-full", account.ok ? "bg-emerald-400" : "bg-amber-400")} />
+        {account.ok ? "Meta connected" : "Meta not connected"}
       </div>
-      <div className="mt-1 truncate text-sm font-semibold text-white">{mockMetaConnection.accountName}</div>
-      <div className="text-xs text-zinc-500">{mockMetaConnection.adAccountId}</div>
+      <div className="mt-1 truncate text-sm font-semibold text-white">{account.title}</div>
+      {account.subtitle && <div className="truncate text-xs text-zinc-500">{account.subtitle}</div>}
     </div>
   );
 }
 
-export function AdminShell({ active, children }: { active: RouteKey; children: ReactNode }) {
+const NOT_CONNECTED: ShellAccount = { ok: false, title: "Connect in stage 5", subtitle: "Meta Marketing API" };
+
+const signOutCls = "flex h-10 w-full items-center gap-3 rounded-lg px-3 text-sm text-zinc-400 hover:bg-white/5 hover:text-white";
+
+/** Real app: POST /auth/sign-out ends the Supabase session. Preview: plain link. */
+function SignOut() {
+  const { mode } = useNav();
+  if (mode === "preview") {
+    return <NavLink to="login" className={signOutCls}><LogOut className="h-4 w-4" /> Sign out</NavLink>;
+  }
+  return (
+    <form method="post" action="/auth/sign-out">
+      <button type="submit" className={signOutCls}><LogOut className="h-4 w-4" /> Sign out</button>
+    </form>
+  );
+}
+
+export function AdminShell({
+  active,
+  children,
+  prototype = false,
+  account = NOT_CONNECTED,
+  adminEmail,
+}: {
+  active: RouteKey;
+  children: ReactNode;
+  /** Shows the red "mock data" banner (prototype screens only). */
+  prototype?: boolean;
+  account?: ShellAccount;
+  adminEmail?: string;
+}) {
   const [open, setOpen] = useState(false);
   return (
     <div className="flex min-h-screen flex-col">
-      <PrototypeBanner />
+      {prototype && <PrototypeBanner />}
       <div className="flex flex-1">
         <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col justify-between border-r border-white/[.06] bg-ink-950 p-4 lg:flex">
           <div>
@@ -66,10 +102,9 @@ export function AdminShell({ active, children }: { active: RouteKey; children: R
             <Nav active={active} />
           </div>
           <div className="space-y-3">
-            <AccountCard />
-            <NavLink to="login" className="flex h-10 items-center gap-3 rounded-lg px-3 text-sm text-zinc-400 hover:bg-white/5 hover:text-white">
-              <LogOut className="h-4 w-4" /> Sign out
-            </NavLink>
+            <AccountCard account={account} />
+            {adminEmail && <div className="truncate px-3 text-xs text-zinc-500" title={adminEmail}>{adminEmail}</div>}
+            <SignOut />
           </div>
         </aside>
 
@@ -90,7 +125,7 @@ export function AdminShell({ active, children }: { active: RouteKey; children: R
                   </button>
                 </div>
                 <Nav active={active} onNavigate={() => setOpen(false)} />
-                <div className="mt-6"><AccountCard /></div>
+                <div className="mt-6 space-y-3"><AccountCard account={account} /><SignOut /></div>
               </div>
             </div>
           )}

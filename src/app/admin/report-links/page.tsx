@@ -1,2 +1,12 @@
-import { ReportLinksScreen } from "@/screens/admin/ReportLinksScreen";
-export default function Page() { return <ReportLinksScreen />; }
+import { listCampaigns, listReportLinks } from "@/lib/data/admin";
+import { LiveReportLinksScreen } from "@/screens/live/LiveReportLinksScreen";
+import { adminPage } from "../adminPage";
+
+export default adminPage({
+  title: "Report links",
+  prototype: async () => { const { ReportLinksScreen } = await import("@/screens/admin/ReportLinksScreen"); return <ReportLinksScreen />; },
+  live: async (email) => {
+    const [links, campaigns] = await Promise.all([listReportLinks(), listCampaigns()]);
+    return <LiveReportLinksScreen links={links} campaigns={campaigns} adminEmail={email} />;
+  },
+});

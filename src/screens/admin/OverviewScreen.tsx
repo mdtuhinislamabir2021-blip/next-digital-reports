@@ -7,7 +7,7 @@ import { Card, PageHeader, StatusBadge, Table } from "@/components/ui";
 import { NavLink } from "@/lib/nav/NavContext";
 import { fmt } from "@/lib/metrics";
 import {
-  MOCK_TODAY, clientById, mockCampaigns, mockClients, mockDailyInsights, mockReportLinks, mockSyncRuns,
+  MOCK_TODAY, clientById, mockCampaigns, mockClients, mockDailyInsights, mockReportLinks, mockShellAccount, mockSyncRuns,
 } from "@/lib/mock/data";
 
 export function OverviewScreen() {
@@ -39,7 +39,7 @@ export function OverviewScreen() {
   ];
 
   return (
-    <AdminShell active="admin">
+    <AdminShell active="admin" prototype account={mockShellAccount}>
       <PageHeader title="Overview" subtitle={`${mockClients.length} clients · all figures across your connected ad account`} />
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">

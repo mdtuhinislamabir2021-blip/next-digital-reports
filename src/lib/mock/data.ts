@@ -110,3 +110,6 @@ export function mockDailyInsights(campaignId: string, days = 120): DailyInsight[
 export const clientById = (id: string) => mockClients.find((c) => c.id === id);
 export const campaignById = (id: string) => mockCampaigns.find((c) => c.id === id);
 export const linkByToken = (token: string) => mockReportLinks.find((l) => l.token === token);
+
+/** Sidebar card for the prototype admin shell. */
+export const mockShellAccount = { ok: true, title: mockMetaConnection.accountName, subtitle: mockMetaConnection.adAccountId };

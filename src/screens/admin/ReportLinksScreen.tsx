@@ -6,7 +6,7 @@ import { AdminShell } from "@/components/layout/AdminShell";
 import { Button, Card, Field, inputCls, Modal, PageHeader, StatusBadge, Table, Toast, useToast } from "@/components/ui";
 import { fmt } from "@/lib/metrics";
 import { useNav } from "@/lib/nav/NavContext";
-import { campaignById, clientById, mockCampaigns, mockReportLinks } from "@/lib/mock/data";
+import { campaignById, clientById, mockCampaigns, mockReportLinks, mockShellAccount } from "@/lib/mock/data";
 import { writeSession } from "@/lib/prototypeSession";
 import type { ReportLink } from "@/lib/types";
 
@@ -34,7 +34,7 @@ export function ReportLinksScreen() {
   const openAsClient = (l: ReportLink) => { writeSession({ token: l.token }); go("client-access", l.token); };
 
   return (
-    <AdminShell active="links">
+    <AdminShell active="links" prototype account={mockShellAccount}>
       <PageHeader
         title="Report links"
         subtitle="Each link unlocks one campaign, and only after the client enters its campaign ID."

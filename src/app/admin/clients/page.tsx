@@ -1,2 +1,9 @@
-import { ClientsScreen } from "@/screens/admin/ClientsScreen";
-export default function Page() { return <ClientsScreen />; }
+import { listClients } from "@/lib/data/admin";
+import { LiveClientsScreen } from "@/screens/live/LiveClientsScreen";
+import { adminPage } from "../adminPage";
+
+export default adminPage({
+  title: "Clients",
+  prototype: async () => { const { ClientsScreen } = await import("@/screens/admin/ClientsScreen"); return <ClientsScreen />; },
+  live: async (email) => <LiveClientsScreen clients={await listClients()} adminEmail={email} />,
+});

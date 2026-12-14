@@ -5,7 +5,7 @@ import { useState } from "react";
 import { AdminShell } from "@/components/layout/AdminShell";
 import { Button, Card, Field, inputCls, Modal, PageHeader, StatusBadge, Table, Toast, useToast } from "@/components/ui";
 import { fmt } from "@/lib/metrics";
-import { clientById, mockAdAccounts, mockCampaigns, mockClients } from "@/lib/mock/data";
+import { clientById, mockAdAccounts, mockCampaigns, mockClients, mockShellAccount } from "@/lib/mock/data";
 import type { Campaign } from "@/lib/types";
 
 type Check = "idle" | "checking" | "ok" | "bad";
@@ -26,7 +26,7 @@ export function CampaignsScreen() {
   const close = () => { setOpen(false); setMetaId(""); setCheck("idle"); };
 
   return (
-    <AdminShell active="campaigns">
+    <AdminShell active="campaigns" prototype account={mockShellAccount}>
       <PageHeader
         title="Campaigns"
         subtitle="Facebook campaign IDs assigned to clients. Insights sync every 3 hours."

@@ -74,10 +74,12 @@ const statusStyle: Record<string, string> = {
   ARCHIVED: "bg-zinc-500/10 text-zinc-400 ring-zinc-500/20",
   revoked: "bg-red-500/10 text-red-400 ring-red-500/20",
   failed: "bg-red-500/10 text-red-400 ring-red-500/20",
+  expired: "bg-zinc-500/10 text-zinc-400 ring-zinc-500/20",
+  running: "bg-sky-500/10 text-sky-300 ring-sky-500/20",
 };
 const statusLabel: Record<string, string> = {
   ACTIVE: "Active", PAUSED: "Paused", IN_REVIEW: "In review", ARCHIVED: "Archived",
-  active: "Active", paused: "Paused", success: "Success", partial: "Partial", failed: "Failed", revoked: "Revoked",
+  active: "Active", paused: "Paused", success: "Success", partial: "Partial", failed: "Failed", revoked: "Revoked", expired: "Expired", running: "Running",
 };
 
 export function StatusBadge({ status }: { status: CampaignStatus | string }) {

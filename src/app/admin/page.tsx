@@ -1,2 +1,9 @@
-import { OverviewScreen } from "@/screens/admin/OverviewScreen";
-export default function Page() { return <OverviewScreen />; }
+import { getOverview } from "@/lib/data/admin";
+import { LiveOverviewScreen } from "@/screens/live/LiveOverviewScreen";
+import { adminPage } from "./adminPage";
+
+export default adminPage({
+  title: "Overview",
+  prototype: async () => { const { OverviewScreen } = await import("@/screens/admin/OverviewScreen"); return <OverviewScreen />; },
+  live: async (email) => <LiveOverviewScreen data={await getOverview()} adminEmail={email} />,
+});

@@ -5,7 +5,7 @@ import { useState } from "react";
 import { AdminShell } from "@/components/layout/AdminShell";
 import { Button, Card, Field, inputCls, Modal, PageHeader, StatusBadge, Table, Toast, useToast } from "@/components/ui";
 import { fmt } from "@/lib/metrics";
-import { mockCampaigns, mockClients, mockReportLinks } from "@/lib/mock/data";
+import { mockCampaigns, mockClients, mockReportLinks, mockShellAccount } from "@/lib/mock/data";
 import type { Client } from "@/lib/types";
 
 export function ClientsScreen() {
@@ -18,7 +18,7 @@ export function ClientsScreen() {
   const list = clients.filter((c) => (c.name + c.company + c.contactEmail).toLowerCase().includes(q.toLowerCase()));
 
   return (
-    <AdminShell active="clients">
+    <AdminShell active="clients" prototype account={mockShellAccount}>
       <PageHeader
         title="Clients"
         subtitle="Each client can have several campaigns and report links."
