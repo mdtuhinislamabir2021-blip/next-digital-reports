@@ -6,9 +6,11 @@ import type { NextRequest } from "next/server";
  */
 export function isSameOrigin(request: NextRequest): boolean {
   const origin = request.headers.get("origin");
-  if (!origin) return request.headers.get("sec-fetch-site") === "same-origin";
+  if (!origin || origin === "null") return request.headers.get("sec-fetch-site") === "same-origin";
+  // On Vercel the public host is in x-forwarded-host; locally it is Host.
+  const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host") ?? request.nextUrl.host;
   try {
-    return new URL(origin).host === request.nextUrl.host;
+    return new URL(origin).host === host;
   } catch {
     return false;
   }

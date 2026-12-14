@@ -1,10 +1,8 @@
-import { StagePending } from "@/components/StagePending";
-import { PROTOTYPE_MODE } from "@/lib/mock/guard";
+import { LiveMetaScreen } from "@/screens/live/LivePendingScreen";
+import { adminPage } from "../adminPage";
 
-// Prototype screens (mock data) load only in prototype mode. Production
-// shows a placeholder until this page is connected to the database.
-export default async function Page() {
-  if (!PROTOTYPE_MODE) return <StagePending title="Meta connection" />;
-  const { MetaScreen } = await import("@/screens/admin/MetaScreen");
-  return <MetaScreen />;
-}
+export default adminPage({
+  title: "Meta connection",
+  prototype: async () => { const { MetaScreen } = await import("@/screens/admin/MetaScreen"); return <MetaScreen />; },
+  live: async (email) => <LiveMetaScreen adminEmail={email} />,
+});

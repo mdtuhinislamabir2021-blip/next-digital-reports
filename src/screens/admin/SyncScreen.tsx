@@ -5,7 +5,7 @@ import { useState } from "react";
 import { AdminShell } from "@/components/layout/AdminShell";
 import { Button, Card, PageHeader, StatusBadge, Table, Toast, useToast } from "@/components/ui";
 import { fmt } from "@/lib/metrics";
-import { mockSyncRuns } from "@/lib/mock/data";
+import { mockSyncRuns, mockShellAccount } from "@/lib/mock/data";
 import type { SyncRun } from "@/lib/types";
 
 export function SyncScreen() {
@@ -26,7 +26,7 @@ export function SyncScreen() {
   const secs = (r: SyncRun) => Math.round((+new Date(r.finishedAt) - +new Date(r.startedAt)) / 1000);
 
   return (
-    <AdminShell active="sync">
+    <AdminShell active="sync" prototype account={mockShellAccount}>
       <PageHeader
         title="Sync"
         subtitle="Insights are pulled from Meta every 3 hours. The last 7 days are refreshed each run to catch late attribution."

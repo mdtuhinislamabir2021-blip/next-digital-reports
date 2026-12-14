@@ -1,10 +1,9 @@
-import { StagePending } from "@/components/StagePending";
-import { PROTOTYPE_MODE } from "@/lib/mock/guard";
+import { listClients } from "@/lib/data/admin";
+import { LiveClientsScreen } from "@/screens/live/LiveClientsScreen";
+import { adminPage } from "../adminPage";
 
-// Prototype screens (mock data) load only in prototype mode. Production
-// shows a placeholder until this page is connected to the database.
-export default async function Page() {
-  if (!PROTOTYPE_MODE) return <StagePending title="Clients" />;
-  const { ClientsScreen } = await import("@/screens/admin/ClientsScreen");
-  return <ClientsScreen />;
-}
+export default adminPage({
+  title: "Clients",
+  prototype: async () => { const { ClientsScreen } = await import("@/screens/admin/ClientsScreen"); return <ClientsScreen />; },
+  live: async (email) => <LiveClientsScreen clients={await listClients()} adminEmail={email} />,
+});

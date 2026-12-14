@@ -1,10 +1,12 @@
-import { StagePending } from "@/components/StagePending";
-import { PROTOTYPE_MODE } from "@/lib/mock/guard";
+import { listCampaigns, listReportLinks } from "@/lib/data/admin";
+import { LiveReportLinksScreen } from "@/screens/live/LiveReportLinksScreen";
+import { adminPage } from "../adminPage";
 
-// Prototype screens (mock data) load only in prototype mode. Production
-// shows a placeholder until this page is connected to the database.
-export default async function Page() {
-  if (!PROTOTYPE_MODE) return <StagePending title="Report links" />;
-  const { ReportLinksScreen } = await import("@/screens/admin/ReportLinksScreen");
-  return <ReportLinksScreen />;
-}
+export default adminPage({
+  title: "Report links",
+  prototype: async () => { const { ReportLinksScreen } = await import("@/screens/admin/ReportLinksScreen"); return <ReportLinksScreen />; },
+  live: async (email) => {
+    const [links, campaigns] = await Promise.all([listReportLinks(), listCampaigns()]);
+    return <LiveReportLinksScreen links={links} campaigns={campaigns} adminEmail={email} />;
+  },
+});

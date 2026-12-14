@@ -6,7 +6,8 @@ import { Button, Field, inputCls, PrototypeBanner } from "@/components/ui";
 import { Logo } from "@/components/ui/Logo";
 import { useNav } from "@/lib/nav/NavContext";
 
-type SignInAction = (prev: { error: string | null }, form: FormData) => Promise<{ error: string | null }>;
+type SignInState = { error: string | null; email?: string };
+type SignInAction = (prev: SignInState, form: FormData) => Promise<SignInState>;
 
 const NOTICES: Record<string, string> = {
   not_admin: "Please sign in with an admin account.",
@@ -34,7 +35,7 @@ function RealLogin({ action, notice, next }: { action: SignInAction; notice?: st
         <input type="hidden" name="next" value={next ?? "/admin"} />
         <div className="mt-8 space-y-4">
           <Field label="Email">
-            <input className={inputCls} name="email" type="email" autoComplete="username" required maxLength={254} />
+            <input key={state.email ?? ""} className={inputCls} name="email" type="email" autoComplete="username" required maxLength={254} defaultValue={state.email} />
           </Field>
           <Field label="Password">
             <input className={inputCls} name="password" type="password" autoComplete="current-password" required maxLength={200} />

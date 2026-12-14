@@ -3,7 +3,14 @@
 Facebook Ads client reporting for Next Digital. Admins connect a Meta ad account,
 add clients and campaign IDs, and send each client a private report link.
 
-## Current stage: 2 — database, security rules, admin login, secure links
+## Current stage: 3 — real admin console
+
+The admin console now reads and writes the real database: clients (add, edit,
+pause), Meta ad accounts, campaign IDs assigned to clients, report links
+(generate, shown once, expiry, revoke) and an overview. Results (spend,
+messages and so on) stay empty until the Meta sync stage. Nothing is estimated.
+
+## Stage 2 — database, security rules, admin login, secure links
 
 What is real now:
 
@@ -20,9 +27,9 @@ What is real now:
   (5 per link per IP and 20 per IP, per 15 minutes), and the client gets a signed HttpOnly cookie
   scoped to their link. Every report page re-checks the link in the database.
 
-Still prototype (mock data, development only): the admin console screens and
-the client dashboard numbers. In a production build these pages never load
-mock data; they show a placeholder until stages 3 to 5 connect them.
+Mock data is only used when you run the app locally WITHOUT Supabase keys
+(the clickable prototype). With keys, or in any production build, mock data
+is never loaded.
 
 Setup steps in Bangla: [docs/setup-stage-2.bn.md](docs/setup-stage-2.bn.md)
 
@@ -71,7 +78,7 @@ scripts/build-preview.sh   # output in ./preview-dist
 ## Next stages (each starts only after your go-ahead)
 
 2. ✅ GitHub repository, Supabase database, security rules, admin login, secure link backend
-3. Real client, campaign and report-link management in the admin console
+3. ✅ Real client, campaign and report-link management in the admin console
 4. Real client report dashboard (Today / 7 / 30 days / Lifetime)
 5. Meta Marketing API connection and automatic sync — not claimed to work until tested with your real, authorized ad account
 6. Deploy to Vercel

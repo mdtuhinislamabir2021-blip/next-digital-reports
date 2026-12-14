@@ -5,7 +5,7 @@ import { useState } from "react";
 import { AdminShell } from "@/components/layout/AdminShell";
 import { Button, Card, Field, inputCls, PageHeader, Toast, useToast } from "@/components/ui";
 import { fmt } from "@/lib/metrics";
-import { mockAdAccounts, mockMetaConnection as m } from "@/lib/mock/data";
+import { mockAdAccounts, mockMetaConnection as m, mockShellAccount } from "@/lib/mock/data";
 
 export function MetaScreen() {
   const [show, setShow] = useState(false);
@@ -21,7 +21,7 @@ export function MetaScreen() {
   ];
 
   return (
-    <AdminShell active="meta">
+    <AdminShell active="meta" prototype account={mockShellAccount}>
       <PageHeader title="Meta connection" subtitle="The ad account the platform reads campaign insights from." />
       <div className="grid gap-4 lg:grid-cols-5">
         <Card className="lg:col-span-3">
