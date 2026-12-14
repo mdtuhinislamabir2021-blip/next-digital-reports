@@ -3,11 +3,36 @@
 Facebook Ads client reporting for Next Digital. Admins connect a Meta ad account,
 add clients and campaign IDs, and send each client a private report link.
 
-## Current stage: 1 — architecture and clickable prototype
+## Current stage: 2 — database, security rules, admin login, secure links
 
-Everything you see right now uses **mock data**. It is not connected to Meta,
-nothing is saved, and there is no real login yet. A safety check stops a
-production build from using the mock data (see `src/lib/mock/guard.ts`).
+What is real now:
+
+- **Database** (`supabase/migrations/`): 11 tables with Row Level Security.
+  The public key alone can read nothing; only users on the `admins`
+  allow-list can read or change data; Meta tokens and rate-limit data are
+  server-only.
+- **Admin login** (`/login`): Supabase Auth email + password, then an
+  allow-list check on the server. `src/proxy.ts` and `src/app/admin/layout.tsx`
+  block every `/admin` page for anyone else.
+- **Client report links** (`src/lib/reportLinks.ts`): 256-bit random tokens,
+  only the SHA-256 hash is stored, links can expire and be revoked (a revoked
+  link can never be restored), wrong campaign IDs are rate-limited
+  (5 per link per IP and 20 per IP, per 15 minutes), and the client gets a signed HttpOnly cookie
+  scoped to their link. Every report page re-checks the link in the database.
+
+Still prototype (mock data, development only): the admin console screens and
+the client dashboard numbers. In a production build these pages never load
+mock data; they show a placeholder until stages 3 to 5 connect them.
+
+Setup steps in Bangla: [docs/setup-stage-2.bn.md](docs/setup-stage-2.bn.md)
+
+## Tests
+
+```bash
+npm test          # token, cookie and link-expiry unit tests
+npm run test:db   # migration + RLS tests on a throwaway LOCAL Postgres (needs PGHOST etc.)
+npm run build:check   # production build (proves no mock data is bundled)
+```
 
 ## Run it on your computer
 
@@ -45,8 +70,8 @@ scripts/build-preview.sh   # output in ./preview-dist
 
 ## Next stages (each starts only after your go-ahead)
 
-2. GitHub repository + Supabase database and security rules
-3. Admin login (Supabase Auth) and real client/campaign management
-4. Secure client report links (hashed tokens, expiry, revoke, rate limits)
+2. ✅ GitHub repository, Supabase database, security rules, admin login, secure link backend
+3. Real client, campaign and report-link management in the admin console
+4. Real client report dashboard (Today / 7 / 30 days / Lifetime)
 5. Meta Marketing API connection and automatic sync — not claimed to work until tested with your real, authorized ad account
 6. Deploy to Vercel

@@ -2,10 +2,10 @@ import type { ReactNode } from "react";
 import { PrototypeBanner } from "@/components/ui";
 import { Logo } from "@/components/ui/Logo";
 
-export function ClientShell({ children, right }: { children: ReactNode; right?: ReactNode }) {
+export function ClientShell({ children, right, banner = true }: { children: ReactNode; right?: ReactNode; banner?: boolean }) {
   return (
     <div className="flex min-h-screen flex-col">
-      <PrototypeBanner />
+      {banner && <PrototypeBanner />}
       <header className="border-b border-white/[.06] bg-ink-950">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
           <Logo />

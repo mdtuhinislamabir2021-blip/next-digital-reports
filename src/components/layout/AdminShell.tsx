@@ -6,7 +6,7 @@ import {
 import { useState, type ReactNode } from "react";
 import { Logo } from "@/components/ui/Logo";
 import { cn, PrototypeBanner } from "@/components/ui";
-import { NavLink } from "@/lib/nav/NavContext";
+import { NavLink, useNav } from "@/lib/nav/NavContext";
 import type { RouteKey } from "@/lib/nav/routes";
 import { mockMetaConnection } from "@/lib/mock/data";
 
@@ -54,6 +54,21 @@ function AccountCard() {
   );
 }
 
+const signOutCls = "flex h-10 w-full items-center gap-3 rounded-lg px-3 text-sm text-zinc-400 hover:bg-white/5 hover:text-white";
+
+/** Real app: POST /auth/sign-out ends the Supabase session. Preview: plain link. */
+function SignOut() {
+  const { mode } = useNav();
+  if (mode === "preview") {
+    return <NavLink to="login" className={signOutCls}><LogOut className="h-4 w-4" /> Sign out</NavLink>;
+  }
+  return (
+    <form method="post" action="/auth/sign-out">
+      <button type="submit" className={signOutCls}><LogOut className="h-4 w-4" /> Sign out</button>
+    </form>
+  );
+}
+
 export function AdminShell({ active, children }: { active: RouteKey; children: ReactNode }) {
   const [open, setOpen] = useState(false);
   return (
@@ -67,9 +82,7 @@ export function AdminShell({ active, children }: { active: RouteKey; children: R
           </div>
           <div className="space-y-3">
             <AccountCard />
-            <NavLink to="login" className="flex h-10 items-center gap-3 rounded-lg px-3 text-sm text-zinc-400 hover:bg-white/5 hover:text-white">
-              <LogOut className="h-4 w-4" /> Sign out
-            </NavLink>
+            <SignOut />
           </div>
         </aside>
 
@@ -90,7 +103,7 @@ export function AdminShell({ active, children }: { active: RouteKey; children: R
                   </button>
                 </div>
                 <Nav active={active} onNavigate={() => setOpen(false)} />
-                <div className="mt-6"><AccountCard /></div>
+                <div className="mt-6 space-y-3"><AccountCard /><SignOut /></div>
               </div>
             </div>
           )}

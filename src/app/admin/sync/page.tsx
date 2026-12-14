@@ -1,2 +1,10 @@
-import { SyncScreen } from "@/screens/admin/SyncScreen";
-export default function Page() { return <SyncScreen />; }
+import { StagePending } from "@/components/StagePending";
+import { PROTOTYPE_MODE } from "@/lib/mock/guard";
+
+// Prototype screens (mock data) load only in prototype mode. Production
+// shows a placeholder until this page is connected to the database.
+export default async function Page() {
+  if (!PROTOTYPE_MODE) return <StagePending title="Sync" />;
+  const { SyncScreen } = await import("@/screens/admin/SyncScreen");
+  return <SyncScreen />;
+}

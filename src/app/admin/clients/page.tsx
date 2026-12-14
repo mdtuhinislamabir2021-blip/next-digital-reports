@@ -1,2 +1,10 @@
-import { ClientsScreen } from "@/screens/admin/ClientsScreen";
-export default function Page() { return <ClientsScreen />; }
+import { StagePending } from "@/components/StagePending";
+import { PROTOTYPE_MODE } from "@/lib/mock/guard";
+
+// Prototype screens (mock data) load only in prototype mode. Production
+// shows a placeholder until this page is connected to the database.
+export default async function Page() {
+  if (!PROTOTYPE_MODE) return <StagePending title="Clients" />;
+  const { ClientsScreen } = await import("@/screens/admin/ClientsScreen");
+  return <ClientsScreen />;
+}
