@@ -25,10 +25,21 @@ export const MAX_FAILS_PER_LINK_AND_IP = 5;
 export const MAX_FAILS_PER_IP = 20;
 export const REPORT_COOKIE = "nd_report";
 
+/**
+ * Secret for signing client report cookies and hashing visitor IPs.
+ * Uses REPORT_SESSION_SECRET when set. Otherwise it is derived from the
+ * Supabase secret key (high-entropy and server-only), so a deploy that only
+ * has the Supabase integration's variables still works securely.
+ */
 function sessionSecret(): string {
   const s = process.env.REPORT_SESSION_SECRET;
-  if (!s || s.length < 32) throw new Error("REPORT_SESSION_SECRET must be set on the server (at least 32 characters).");
-  return s;
+  if (s) {
+    if (s.length < 32) throw new Error("REPORT_SESSION_SECRET must be at least 32 characters.");
+    return s;
+  }
+  const base = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!base) throw new Error("Set REPORT_SESSION_SECRET or the Supabase secret key on the server.");
+  return keyedHash(base, "next-digital/report-session/v1");
 }
 
 /* ------------------------------------------------------------------ *
