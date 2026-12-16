@@ -25,7 +25,7 @@ export function LiveCampaignsScreen({
     <AdminShell active="campaigns" adminEmail={adminEmail}>
       <PageHeader
         title="Campaigns"
-        subtitle="Facebook campaign IDs assigned to clients. Names and results fill in once Meta sync is on."
+        subtitle="Facebook campaign IDs assigned to clients. Names and results come from Meta every hour."
         action={<Button onClick={() => setOpen(true)} disabled={!canAdd}><Plus className="h-4 w-4" /> Add campaign ID</Button>}
       />
 
@@ -48,7 +48,10 @@ export function LiveCampaignsScreen({
                 <td className="text-xs text-zinc-400">{c.adAccountLabel}</td>
                 <td className="text-zinc-300">{c.clientName}</td>
                 <td>{c.effectiveStatus === "UNKNOWN" ? <span className="text-xs text-zinc-500">Not synced</span> : <StatusBadge status={c.effectiveStatus} />}</td>
-                <td className="text-zinc-400">{c.lastSyncedAt ? fmt.dateTime(c.lastSyncedAt) : "Never"}</td>
+                <td className="text-zinc-400">
+                  {c.lastSyncedAt ? fmt.dateTime(c.lastSyncedAt) : "Never"}
+                  {c.lastSyncError && <span className="mt-1 block max-w-xs text-xs text-red-400" title={c.lastSyncError}>{c.lastSyncError}</span>}
+                </td>
                 <td>
                   <Button variant="ghost" className="h-9 px-2.5" onClick={() => { setEditing(c); setOpen(true); }} aria-label="Edit campaign">
                     <Pencil className="h-4 w-4" />
