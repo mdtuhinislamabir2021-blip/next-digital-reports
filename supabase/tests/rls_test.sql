@@ -141,11 +141,32 @@ do $$ begin
   begin perform 1 from public.report_access_attempts; raise exception 'FAIL: anon read attempts';
   exception when insufficient_privilege then raise notice 'ok - anon cannot read access attempts'; end;
 end $$;
+-- report data: only the session's own campaign, never another client's
+reset role;
+insert into public.campaign_insights_daily (campaign_id, date, spend_usd, messages) values
+  ('30000000-0000-0000-0000-000000000002', current_date, 999, 77);
+insert into public.campaign_period_stats (campaign_id, period, reach) values
+  ('30000000-0000-0000-0000-000000000001', 'lifetime', 4321),
+  ('30000000-0000-0000-0000-000000000002', 'lifetime', 9999);
+set role anon;
+select pg_temp.expect((public.report_campaign_data(repeat('d', 64), repeat('2', 64)) ->> 'client_name') = 'Client A', 'report data for the verified session');
+select pg_temp.expect((public.report_campaign_data(repeat('d', 64), repeat('2', 64)) -> 'campaign' ->> 'meta_campaign_id') = '1202100000001', 'report data is the link''s campaign');
+select pg_temp.expect(jsonb_array_length(public.report_campaign_data(repeat('d', 64), repeat('2', 64)) -> 'daily') = 1, 'only own daily rows');
+select pg_temp.expect((public.report_campaign_data(repeat('d', 64), repeat('2', 64)) -> 'daily' -> 0 ->> 'spend_usd')::numeric = 12.5, 'daily row values');
+select pg_temp.expect((public.report_campaign_data(repeat('d', 64), repeat('2', 64)) -> 'period_reach' -> 'lifetime' ->> 'reach')::int = 4321, 'own period reach, not another client''s');
+select pg_temp.expect(public.report_campaign_data(repeat('d', 64), repeat('1', 64)) is null, 'no report data without a session');
+select pg_temp.expect(public.report_campaign_data(repeat('b', 64), repeat('2', 64)) is null, 'no report data through another link');
+select pg_temp.expect(public.report_campaign_data('x', 'y') is null, 'no report data for malformed input');
+do $$ begin
+  begin perform 1 from public.campaign_insights_daily; raise exception 'FAIL: anon read insights';
+  exception when insufficient_privilege then raise notice 'ok - anon cannot read insights tables directly'; end;
+end $$;
 reset role;
 -- revoke ends the session immediately
 update public.report_links set revoked_at = now() where id = '40000000-0000-0000-0000-000000000002';
 set role anon;
 select pg_temp.expect((select count(*) from public.report_session_campaign(repeat('d', 64), repeat('2', 64))) = 0, 'revoking ends existing sessions at once');
+select pg_temp.expect(public.report_campaign_data(repeat('d', 64), repeat('2', 64)) is null, 'revoking hides report data at once');
 reset role;
 select pg_temp.expect((select view_count from public.report_links where id = '40000000-0000-0000-0000-000000000002') = 1, 'successful view counted');
 select pg_temp.expect((select count(*) from public.report_access_attempts where ip_hash like '%.%') = 0, 'raw IPs are never stored');
