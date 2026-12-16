@@ -1,8 +1,9 @@
 "use client";
 
 import { Pencil, Plus } from "lucide-react";
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { addAdAccount, saveCampaign } from "@/lib/actions/admin";
+import { listMetaCampaigns, type MetaCampaignOption } from "@/lib/actions/meta";
 import { AdminShell } from "@/components/layout/AdminShell";
 import { Button, Card, Field, inputCls, Modal, PageHeader, StatusBadge, Table, Toast, useToast } from "@/components/ui";
 import type { AdAccountRow, CampaignRow, ClientRow } from "@/lib/data/admin";
@@ -113,17 +114,23 @@ export function LiveCampaignsScreen({
               {clients.map((c) => <option key={c.id} value={c.id}>{c.name}{c.status === "paused" ? " (paused)" : ""}</option>)}
             </select>
           </Field>
-          <Field label="Ad account">
-            <select name="adAccount" className={inputCls} required defaultValue={editing?.adAccountId}>
-              {adAccounts.map((a) => <option key={a.id} value={a.id}>{a.name ? `${a.name} (${a.metaAdAccountId})` : a.metaAdAccountId}</option>)}
-            </select>
-          </Field>
-          <Field label="Meta campaign ID" hint={editing ? "A campaign ID can't be changed. Add a new campaign instead." : "Ads Manager → Campaigns tab → ID column (turn it on under Columns if hidden)."}>
-            <input name="metaId" className={inputCls + " font-mono"} inputMode="numeric" placeholder="120210000000000" required={!editing} disabled={!!editing} defaultValue={editing?.metaCampaignId} maxLength={40} />
-          </Field>
-          <Field label="Campaign name (optional)" hint="Meta sync will replace it with the real name.">
-            <input name="name" className={inputCls} maxLength={200} defaultValue={editing?.name} />
-          </Field>
+          {editing ? (
+            <>
+              <Field label="Ad account">
+                <select name="adAccount" className={inputCls} required defaultValue={editing.adAccountId}>
+                  {adAccounts.map((a) => <option key={a.id} value={a.id}>{accountLabel(a)}</option>)}
+                </select>
+              </Field>
+              <Field label="Meta campaign ID" hint="A campaign ID can't be changed. Add a new campaign instead.">
+                <input name="metaId" className={inputCls + " font-mono"} disabled defaultValue={editing.metaCampaignId} />
+              </Field>
+              <Field label="Campaign name (optional)" hint="Meta sync will replace it with the real name.">
+                <input name="name" className={inputCls} maxLength={200} defaultValue={editing.name} />
+              </Field>
+            </>
+          ) : (
+            <CampaignPicker adAccounts={adAccounts} />
+          )}
           {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
           <div className="flex justify-end gap-2 pt-2">
             <Button type="button" variant="ghost" onClick={close}>Cancel</Button>
@@ -166,5 +173,69 @@ export function LiveCampaignsScreen({
       </Modal>
       <Toast message={toast} />
     </AdminShell>
+  );
+}
+
+const accountLabel = (a: AdAccountRow) => (a.name ? `${a.name} (${a.metaAdAccountId})` : a.metaAdAccountId);
+
+/**
+ * New campaign: pick the ad account, then pick the campaign from the list
+ * Meta returns for that account. Typing an ID by hand stays possible.
+ */
+function CampaignPicker({ adAccounts }: { adAccounts: AdAccountRow[] }) {
+  const [account, setAccount] = useState(adAccounts[0]?.id ?? "");
+  const [list, setList] = useState<{ account: string; items: MetaCampaignOption[] | null; error: string | null } | null>(null);
+  const [manual, setManual] = useState(false);
+  const [picked, setPicked] = useState("");
+
+  // Load the list once per ad account (switching to manual entry and back keeps it).
+  useEffect(() => {
+    if (!account) return;
+    let alive = true;
+    listMetaCampaigns(account).then((r) => {
+      if (!alive) return;
+      setList({ account, items: r.ok ? r.campaigns : null, error: r.ok ? null : r.error });
+      setPicked(r.ok && r.campaigns[0] ? r.campaigns[0].id : "");
+    });
+    return () => { alive = false; };
+  }, [account]);
+
+  const current = list?.account === account ? list : null;
+  const loading = !manual && !current;
+  const items = current?.items ?? null;
+  const pickedName = items?.find((c) => c.id === picked)?.name ?? "";
+
+  return (
+    <>
+      <Field label="Ad account">
+        <select name="adAccount" className={inputCls} required value={account} onChange={(e) => setAccount(e.target.value)}>
+          {adAccounts.map((a) => <option key={a.id} value={a.id}>{accountLabel(a)}</option>)}
+        </select>
+      </Field>
+      {manual ? (
+        <>
+          <Field label="Meta campaign ID" hint="Ads Manager → Campaigns tab → ID column. Campaign IDs usually start with 120 and are 17–18 digits.">
+            <input name="metaId" className={inputCls + " font-mono"} inputMode="numeric" placeholder="120210000000000000" required maxLength={40} />
+          </Field>
+          <Field label="Campaign name (optional)" hint="Meta sync will replace it with the real name.">
+            <input name="name" className={inputCls} maxLength={200} />
+          </Field>
+        </>
+      ) : (
+        <Field label="Campaign" hint={current?.error ?? (items && items.length === 0 ? "This ad account has no campaigns." : "Loaded live from Meta. Active campaigns are listed first.")}>
+          {loading ? (
+            <div className={inputCls + " flex items-center text-zinc-500"}>Loading campaigns from Meta…</div>
+          ) : (
+            <select name="metaId" className={inputCls} required value={picked} onChange={(e) => setPicked(e.target.value)} disabled={!items || items.length === 0}>
+              {(items ?? []).map((c) => <option key={c.id} value={c.id}>{c.name || "(no name)"} · {c.status.toLowerCase().replace(/_/g, " ")} · {c.id}</option>)}
+            </select>
+          )}
+          <input type="hidden" name="name" value={pickedName} />
+        </Field>
+      )}
+      <button type="button" className="text-xs font-medium text-zinc-400 underline hover:text-white" onClick={() => setManual((m) => !m)}>
+        {manual ? "Pick from the Meta list instead" : "Type a campaign ID by hand instead"}
+      </button>
+    </>
   );
 }
