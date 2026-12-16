@@ -60,7 +60,6 @@ function AccountCard({ account }: { account: ShellAccount }) {
   );
 }
 
-const NOT_CONNECTED: ShellAccount = { ok: false, title: "Connect in stage 5", subtitle: "Meta Marketing API" };
 
 const signOutCls = "flex h-10 w-full items-center gap-3 rounded-lg px-3 text-sm text-zinc-400 hover:bg-white/5 hover:text-white";
 
@@ -81,7 +80,7 @@ export function AdminShell({
   active,
   children,
   prototype = false,
-  account = NOT_CONNECTED,
+  account,
   adminEmail,
 }: {
   active: RouteKey;
@@ -102,7 +101,7 @@ export function AdminShell({
             <Nav active={active} />
           </div>
           <div className="space-y-3">
-            <AccountCard account={account} />
+            {account && <AccountCard account={account} />}
             {adminEmail && <div className="truncate px-3 text-xs text-zinc-500" title={adminEmail}>{adminEmail}</div>}
             <SignOut />
           </div>
@@ -125,7 +124,7 @@ export function AdminShell({
                   </button>
                 </div>
                 <Nav active={active} onNavigate={() => setOpen(false)} />
-                <div className="mt-6 space-y-3"><AccountCard account={account} /><SignOut /></div>
+                <div className="mt-6 space-y-3">{account && <AccountCard account={account} />}<SignOut /></div>
               </div>
             </div>
           )}

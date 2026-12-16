@@ -171,4 +171,38 @@ reset role;
 select pg_temp.expect((select view_count from public.report_links where id = '40000000-0000-0000-0000-000000000002') = 1, 'successful view counted');
 select pg_temp.expect((select count(*) from public.report_access_attempts where ip_hash like '%.%') = 0, 'raw IPs are never stored');
 
+-- 6. Meta connection: admins start Connect and see status, never the token
+set role service_role;
+insert into public.meta_connections (status, meta_user_name, vault_secret_id) values ('active', 'Test Meta User', gen_random_uuid());
+reset role;
+set role anon;
+do $$ begin
+  begin perform public.meta_oauth_begin('https://example.test'); raise exception 'FAIL: anon started oauth';
+  exception when insufficient_privilege then raise notice 'ok - anon cannot start Facebook connect'; end;
+  begin perform 1 from public.meta_oauth_states; raise exception 'FAIL: anon read states';
+  exception when insufficient_privilege then raise notice 'ok - anon cannot read oauth states'; end;
+end $$;
+reset role;
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
+do $$ begin
+  begin perform public.meta_oauth_begin('https://example.test'); raise exception 'FAIL: non-admin started oauth';
+  exception when insufficient_privilege then raise notice 'ok - non-admin cannot start Facebook connect'; end;
+end $$;
+select pg_temp.expect((select count(*) from public.meta_connection_status()) = 0, 'non-admin sees no connection status');
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+select pg_temp.expect(length(public.meta_oauth_begin('https://reports.example.test')) = 64, 'admin gets a 64-char state');
+do $$ begin
+  begin perform public.meta_oauth_begin('https://evil.example/path?x=1'); raise exception 'FAIL: bad return_to accepted';
+  exception when invalid_parameter_value then raise notice 'ok - return address must be a bare origin'; end;
+  begin perform 1 from public.meta_oauth_states; raise exception 'FAIL: admin read states';
+  exception when insufficient_privilege then raise notice 'ok - oauth states are server-only'; end;
+  begin perform 1 from public.meta_connections; raise exception 'FAIL: admin read token table';
+  exception when insufficient_privilege then raise notice 'ok - admin cannot read the token table'; end;
+end $$;
+select pg_temp.expect((select meta_user_name from public.meta_connection_status()) = 'Test Meta User', 'admin sees connection status');
+reset role;
+select pg_temp.expect((select count(*) from public.meta_oauth_states where state_hash ~ '^[0-9a-f]{64}$') = 1, 'only the state hash is stored');
+select pg_temp.expect((select count(*) from vault.secrets where name = 'meta_cron_secret' and length(secret) = 64) = 1, 'cron secret generated in the database');
+
 \echo 'ALL RLS TESTS PASSED'

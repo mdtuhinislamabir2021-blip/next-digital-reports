@@ -22,6 +22,8 @@ export interface AdAccountRow {
   metaAdAccountId: string;
   name: string;
   currency: string;
+  timezoneName: string | null;
+  lastSeenAt: string | null;
   campaignCount: number;
 }
 
@@ -32,6 +34,7 @@ export interface CampaignRow {
   status: string;
   effectiveStatus: string;
   lastSyncedAt: string | null;
+  lastSyncError: string | null;
   clientId: string;
   clientName: string;
   adAccountId: string;
@@ -102,7 +105,7 @@ export async function listAdAccounts(): Promise<AdAccountRow[]> {
   const db = await createSupabaseServerClient();
   const { data, error } = await db
     .from("meta_ad_accounts")
-    .select("id, meta_ad_account_id, name, currency, campaigns(id)")
+    .select("id, meta_ad_account_id, name, currency, timezone_name, last_seen_at, campaigns(id)")
     .order("created_at", { ascending: true });
   if (error || !data) fail("ad accounts", error);
   return data.map((a: Raw) => ({
@@ -110,6 +113,8 @@ export async function listAdAccounts(): Promise<AdAccountRow[]> {
     metaAdAccountId: a.meta_ad_account_id as string,
     name: a.name as string,
     currency: a.currency as string,
+    timezoneName: (a.timezone_name as string | null) ?? null,
+    lastSeenAt: (a.last_seen_at as string | null) ?? null,
     campaignCount: ((a.campaigns as unknown[]) ?? []).length,
   }));
 }
@@ -118,7 +123,7 @@ export async function listCampaigns(): Promise<CampaignRow[]> {
   const db = await createSupabaseServerClient();
   const { data, error } = await db
     .from("campaigns")
-    .select("id, meta_campaign_id, name, status, effective_status, last_synced_at, client_id, ad_account_id, client:clients(name), ad_account:meta_ad_accounts(meta_ad_account_id, name)")
+    .select("id, meta_campaign_id, name, status, effective_status, last_synced_at, last_sync_error, client_id, ad_account_id, client:clients(name), ad_account:meta_ad_accounts(meta_ad_account_id, name)")
     .order("created_at", { ascending: false });
   if (error || !data) fail("campaigns", error);
   return data.map((c: Raw) => {
@@ -131,6 +136,7 @@ export async function listCampaigns(): Promise<CampaignRow[]> {
       status: c.status as string,
       effectiveStatus: c.effective_status as string,
       lastSyncedAt: (c.last_synced_at as string | null) ?? null,
+      lastSyncError: (c.last_sync_error as string | null) ?? null,
       clientId: c.client_id as string,
       clientName: client?.name ?? "",
       adAccountId: c.ad_account_id as string,
@@ -184,6 +190,35 @@ export async function listSyncRuns(limit = 20): Promise<SyncRunRow[]> {
     campaignsSynced: r.campaigns_synced as number,
     error: (r.error as string | null) ?? null,
   }));
+}
+
+export interface MetaStatus {
+  status: "active" | "invalid";
+  metaUserName: string;
+  tokenExpiresAt: string | null;
+  lastCheckedAt: string | null;
+  lastError: string | null;
+  connectedAt: string;
+  /** Login ends within 7 days: show a "connect again" hint. */
+  expiresSoon: boolean;
+}
+
+/** The current Meta connection, never the token itself. Null = not connected. */
+export async function getMetaStatus(): Promise<MetaStatus | null> {
+  const db = await createSupabaseServerClient();
+  const { data, error } = await db.rpc("meta_connection_status");
+  if (error) fail("Meta connection", error);
+  const r = (Array.isArray(data) ? data[0] : data) as Raw | undefined;
+  if (!r) return null;
+  return {
+    status: r.status as MetaStatus["status"],
+    metaUserName: (r.meta_user_name as string | null) ?? "",
+    tokenExpiresAt: (r.token_expires_at as string | null) ?? null,
+    lastCheckedAt: (r.last_checked_at as string | null) ?? null,
+    lastError: (r.last_error as string | null) ?? null,
+    connectedAt: r.connected_at as string,
+    expiresSoon: !!r.token_expires_at && new Date(r.token_expires_at as string).getTime() - Date.now() < 7 * 864e5,
+  };
 }
 
 export interface OverviewData {
