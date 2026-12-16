@@ -1,6 +1,7 @@
 import "server-only";
 import { cookies } from "next/headers";
 import { createSupabasePublicClient } from "@/lib/supabase/public";
+import type { DailyInsight } from "@/lib/types";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import {
   generateReportToken,
@@ -162,4 +163,67 @@ export async function getVerifiedCampaign(token: string): Promise<{ campaignId: 
   if (error) throw new Error("Could not check the report session.");
   const row = (Array.isArray(data) ? data[0] : null) as { campaign_id: string; client_name: string } | null;
   return row ? { campaignId: row.campaign_id, clientName: row.client_name } : null;
+}
+
+/** Time zone used for "Today" / "Last 7 days" on client reports. */
+export const REPORT_TIME_ZONE = "Asia/Dhaka";
+
+export interface ClientReport {
+  clientName: string;
+  campaign: { name: string; metaCampaignId: string; status: string; lastSyncedAt: string | null; lifetimeReach: number };
+  daily: DailyInsight[];
+  periodReach: Partial<Record<"today" | "last_7d" | "last_30d" | "lifetime", number>>;
+  today: string;
+}
+
+const num = (v: unknown) => (typeof v === "number" ? v : Number(v ?? 0)) || 0;
+
+/**
+ * For /r/[token]/dashboard: the report for the ONE campaign this link points
+ * to. The database checks the session, link and client on every call and
+ * picks the campaign itself, so the browser can never ask for another one.
+ * Returns null when access is not (or no longer) allowed.
+ */
+export async function getClientReport(token: string): Promise<ClientReport | null> {
+  const sessionToken = (await cookies()).get(REPORT_COOKIE)?.value;
+  if (!isWellFormedToken(token) || !sessionToken || !isWellFormedToken(sessionToken)) return null;
+  const { data, error } = await createSupabasePublicClient().rpc("report_campaign_data", {
+    p_token_hash: hashReportToken(token),
+    p_session_hash: hashReportToken(sessionToken),
+  });
+  if (error) throw new Error("Could not load the report.");
+  if (!data || typeof data !== "object") return null;
+  const d = data as {
+    client_name: string;
+    campaign: { name: string; meta_campaign_id: string; status: string; effective_status: string; lifetime_reach: number; last_synced_at: string | null };
+    daily: { date: string; spend_usd: number; impressions: number; reach: number; clicks: number; link_clicks: number; messages: number; engagement: number }[];
+    period_reach: Record<string, { reach: number }>;
+  };
+  const periodReach: ClientReport["periodReach"] = {};
+  for (const k of ["today", "last_7d", "last_30d", "lifetime"] as const) {
+    if (d.period_reach?.[k]) periodReach[k] = num(d.period_reach[k].reach);
+  }
+  const status = d.campaign.effective_status && d.campaign.effective_status !== "UNKNOWN" ? d.campaign.effective_status : d.campaign.status;
+  return {
+    clientName: d.client_name,
+    campaign: {
+      name: d.campaign.name,
+      metaCampaignId: d.campaign.meta_campaign_id,
+      status,
+      lastSyncedAt: d.campaign.last_synced_at,
+      lifetimeReach: num(d.campaign.lifetime_reach),
+    },
+    daily: (d.daily ?? []).map((r) => ({
+      date: String(r.date).slice(0, 10),
+      spendUsd: num(r.spend_usd),
+      impressions: num(r.impressions),
+      reach: num(r.reach),
+      clicks: num(r.clicks),
+      linkClicks: num(r.link_clicks),
+      messages: num(r.messages),
+      engagement: num(r.engagement),
+    })),
+    periodReach,
+    today: new Intl.DateTimeFormat("en-CA", { timeZone: REPORT_TIME_ZONE }).format(new Date()),
+  };
 }
