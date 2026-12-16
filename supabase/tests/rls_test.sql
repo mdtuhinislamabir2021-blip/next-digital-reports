@@ -117,4 +117,37 @@ do $$ begin
 end $$;
 reset role;
 
+-- 5. client report functions (public key only)
+set role service_role;
+insert into public.report_links (id, campaign_id, token_hash, token_hint)
+  values ('40000000-0000-0000-0000-000000000002', '30000000-0000-0000-0000-000000000001', repeat('d', 64), 'dddd');
+reset role;
+set role anon;
+select pg_temp.expect(public.report_gate(repeat('d', 64)) = 'Client A', 'gate shows client name for an active link');
+select pg_temp.expect(public.report_gate(repeat('b', 64)) is null, 'gate hides a revoked link');
+select pg_temp.expect(public.report_gate('not-a-hash') is null, 'gate rejects malformed hashes');
+select pg_temp.expect(public.verify_report_access(repeat('d', 64), '1202100000002', '1.1.1.1', repeat('1', 64)) = 'invalid', 'wrong campaign ID is refused (even another client''s)');
+select pg_temp.expect(public.verify_report_access(repeat('d', 64), '1202100000001', '1.1.1.1', repeat('2', 64)) = 'ok', 'right campaign ID is accepted');
+select pg_temp.expect((select campaign_id from public.report_session_campaign(repeat('d', 64), repeat('2', 64))) = '30000000-0000-0000-0000-000000000001', 'session sees only its campaign');
+select pg_temp.expect((select count(*) from public.report_session_campaign(repeat('d', 64), repeat('1', 64))) = 0, 'failed attempt created no session');
+select pg_temp.expect((select count(*) from public.report_session_campaign(repeat('b', 64), repeat('2', 64))) = 0, 'session is tied to its own link');
+select public.verify_report_access(repeat('d', 64), '9999999', '2.2.2.2', repeat('3', 64)) from generate_series(1, 5);
+select pg_temp.expect(public.verify_report_access(repeat('d', 64), '1202100000001', '2.2.2.2', repeat('4', 64)) = 'rate_limited', 'rate limit after 5 wrong tries');
+do $$ begin
+  begin perform 1 from public.report_sessions; raise exception 'FAIL: anon read sessions';
+  exception when insufficient_privilege then raise notice 'ok - anon cannot read report_sessions'; end;
+  begin perform 1 from public.app_settings; raise exception 'FAIL: anon read salt';
+  exception when insufficient_privilege then raise notice 'ok - anon cannot read the IP salt'; end;
+  begin perform 1 from public.report_access_attempts; raise exception 'FAIL: anon read attempts';
+  exception when insufficient_privilege then raise notice 'ok - anon cannot read access attempts'; end;
+end $$;
+reset role;
+-- revoke ends the session immediately
+update public.report_links set revoked_at = now() where id = '40000000-0000-0000-0000-000000000002';
+set role anon;
+select pg_temp.expect((select count(*) from public.report_session_campaign(repeat('d', 64), repeat('2', 64))) = 0, 'revoking ends existing sessions at once');
+reset role;
+select pg_temp.expect((select view_count from public.report_links where id = '40000000-0000-0000-0000-000000000002') = 1, 'successful view counted');
+select pg_temp.expect((select count(*) from public.report_access_attempts where ip_hash like '%.%') = 0, 'raw IPs are never stored');
+
 \echo 'ALL RLS TESTS PASSED'
