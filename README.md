@@ -24,8 +24,12 @@ What is real now:
 - **Client report links** (`src/lib/reportLinks.ts`): 256-bit random tokens,
   only the SHA-256 hash is stored, links can expire and be revoked (a revoked
   link can never be restored), wrong campaign IDs are rate-limited
-  (5 per link per IP and 20 per IP, per 15 minutes), and the client gets a signed HttpOnly cookie
-  scoped to their link. Every report page re-checks the link in the database.
+  (5 per link+IP, 20 per IP, 50 per link, per 15 minutes), and the client gets
+  a random session token in an HttpOnly cookie scoped to their link (only its
+  hash is stored). Every report page re-checks session and link in the database.
+- **No secret key on the website**: client pages use only the public key and
+  three narrow database functions (`report_gate`, `verify_report_access`,
+  `report_session_campaign`). The Supabase secret key is never needed.
 
 Mock data is only used when you run the app locally WITHOUT Supabase keys
 (the clickable prototype). With keys, or in any production build, mock data
