@@ -126,6 +126,7 @@ function noticeFor(connected: string | null, accounts: string | null, error: str
     case "permission": return { ok: false, text: "Facebook did not give permission to read ad results (ads_read). Please connect again and allow it." };
     case "failed": return { ok: false, text: "Facebook connection failed. Please try again. If it keeps failing, check the Meta app settings." };
     case "expired": return { ok: false, text: "That connect attempt expired. Please click Connect again." };
+    case "setup": return { ok: false, text: "The Meta app settings are not finished yet: META_APP_ID and META_APP_SECRET must be added in Supabase (Edge Functions → Secrets). Nothing was changed." };
     case "start": return { ok: false, text: "Could not start the Facebook connection. Please try again." };
     default: return null;
   }
