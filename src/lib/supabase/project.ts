@@ -6,6 +6,6 @@
  * Never put a secret key (sb_secret_...) here.
  */
 export const SUPABASE_PROJECT = {
-  url: "",
-  publishableKey: "",
+  url: "https://xhedglxwfrzyrsdffqua.supabase.co",
+  publishableKey: "sb_publishable_SZtcGqPTkrbqf7whsarDUw_QKpBQX85",
 };
