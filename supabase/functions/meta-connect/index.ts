@@ -33,8 +33,13 @@ Deno.serve(async (req) => {
 
   // Step 1: send the admin to Facebook (state is checked, not used up yet).
   if (!code && !fbError) {
-    const rows = await sql`select 1 from public.meta_oauth_states where state_hash = ${stateHash} and expires_at > now()`;
+    const rows = await sql`select return_to from public.meta_oauth_states where state_hash = ${stateHash} and expires_at > now()`;
     if (!rows.length) return page("This link has expired. Start again from the admin panel.");
+    // The Meta app settings must be in place before anyone is sent to Facebook.
+    if (!Deno.env.get("META_APP_ID") || !Deno.env.get("META_APP_SECRET")) {
+      console.error("[meta-connect] META_APP_ID or META_APP_SECRET is not set");
+      return redirect(`${rows[0].return_to}/admin/meta?error=setup`);
+    }
     const dialog = new URL(`https://www.facebook.com/${GRAPH.split("/").pop()}/dialog/oauth`);
     dialog.searchParams.set("client_id", env("META_APP_ID"));
     dialog.searchParams.set("redirect_uri", callbackUrl());
