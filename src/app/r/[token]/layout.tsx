@@ -5,7 +5,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   robots: { index: false, follow: false },
   manifest: "/r/manifest.webmanifest",
-  appleWebApp: { capable: true, title: "রিপোর্ট", statusBarStyle: "black-translucent" },
+  appleWebApp: { capable: true, title: "Next Digital", statusBarStyle: "black" },
 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {
