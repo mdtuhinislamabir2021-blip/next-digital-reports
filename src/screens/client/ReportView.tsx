@@ -7,6 +7,7 @@ import { useMemo, useState } from "react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { BrandMessageBand } from "@/components/Brand";
 import { ClientShell } from "@/components/layout/ClientShell";
+import { InstallAppButton } from "@/components/InstallAppButton";
 import { cn, StatusBadge } from "@/components/ui";
 import { computeTotals, fmt } from "@/lib/metrics";
 import type { DailyInsight } from "@/lib/types";
@@ -203,7 +204,7 @@ export function ReportView({ data, banner = false }: { data: ReportData; banner?
     <ClientShell
       banner={banner}
       footerContacts={false}
-      right={<span className="hidden items-center gap-1.5 text-xs text-zinc-400 sm:inline-flex"><Clock className="h-3.5 w-3.5" /> {updated}</span>}
+      right={<div className="flex items-center gap-3"><span className="hidden items-center gap-1.5 text-xs text-zinc-400 sm:inline-flex"><Clock className="h-3.5 w-3.5" /> {updated}</span><InstallAppButton /></div>}
     >
       <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
         <div>

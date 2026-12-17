@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ContactButtons } from "@/components/Brand";
 import { ClientShell } from "@/components/layout/ClientShell";
+import { InstallAppButton } from "@/components/InstallAppButton";
 import { Button, Field, inputCls } from "@/components/ui";
 
 /**
@@ -40,7 +41,7 @@ export function ReportGateScreen({ token, clientName }: { token: string; clientN
   }
 
   return (
-    <ClientShell banner={false}>
+    <ClientShell banner={false} right={<InstallAppButton />}>
       <div className="mx-auto grid max-w-5xl items-center gap-10 py-6 lg:grid-cols-2 lg:py-16">
         <div>
           <p className="text-sm font-semibold text-brand">ক্যাম্পেইনের ফলাফলের রিপোর্ট</p>
