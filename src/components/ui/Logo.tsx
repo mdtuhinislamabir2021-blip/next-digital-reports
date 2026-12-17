@@ -1,15 +1,23 @@
-export function Logo({ compact = false }: { compact?: boolean }) {
+import Image from "next/image";
+
+/**
+ * Next Digital logo (white and red version for the dark site).
+ * The original file is 1111 x 254 px.
+ */
+export function Logo({ compact = false, className }: { compact?: boolean; className?: string }) {
+  if (compact) {
+    return <Image src="/brand/icon.png" alt="Next Digital" width={32} height={32} className={"h-8 w-8 rounded-lg " + (className ?? "")} />;
+  }
   return (
-    <span className="inline-flex items-center gap-2.5">
-      <svg viewBox="0 0 32 32" className="h-8 w-8 shrink-0" aria-hidden="true">
-        <rect width="32" height="32" rx="8" fill="#E30613" />
-        <path d="M9 23V9h3.2l7.6 9.4V9H23v14h-3.2l-7.6-9.4V23H9z" fill="#fff" />
-      </svg>
-      {!compact && (
-        <span className="text-[17px] font-extrabold tracking-tight text-white">
-          Next <span className="text-brand">Digital</span>
-        </span>
-      )}
+    <span className="inline-flex w-fit shrink-0">
+      <Image
+        src="/brand/next-digital-logo.png"
+        alt="Next Digital"
+        width={1111}
+        height={254}
+        priority
+        className={"h-9 w-auto max-w-none sm:h-10 " + (className ?? "")}
+      />
     </span>
   );
 }
