@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  actionValue, addDays, campaignPageId, dailyInsightsUrl, deliveryStatus, isTokenError, MESSAGES_ACTION, parseDailyInsight, periodRanges,
+  actionValue, addDays, campaignPageId, campaignSchedule, dailyInsightsUrl, deliveryStatus, isTokenError, MESSAGES_ACTION, parseDailyInsight, periodRanges,
   periodReachUrl, sameAdAccount, todayIn, hmacSha256Hex,
 } from "../supabase/functions/_shared/meta.ts";
 
@@ -89,4 +89,29 @@ test("campaign page comes from the ad set, else the ad creative", () => {
   assert.equal(campaignPageId({ adsets: { data: [{ promoted_object: { page_id: "349312924922431" } }] } }), "349312924922431");
   assert.equal(campaignPageId({ adsets: { data: [{}] }, ads: { data: [{ creative: { actor_id: "203983043143869" } }] } }), "203983043143869");
   assert.equal(campaignPageId({ ads: { data: [{ creative: { actor_id: "bad id" } }] } }), null);
+});
+
+test("campaignSchedule: campaign budget, dates and currency units", () => {
+  const s = campaignSchedule({ start_time: "2026-12-01T10:00:00+0600", stop_time: "2026-12-20T23:59:00+0600", lifetime_budget: "5000" });
+  assert.equal(s.lifetimeBudget, 50);
+  assert.equal(s.dailyBudget, null);
+  assert.equal(s.start, new Date("2026-12-01T10:00:00+0600").toISOString());
+  assert.equal(s.end, new Date("2026-12-20T23:59:00+0600").toISOString());
+  assert.equal(campaignSchedule({ daily_budget: "500" }, "JPY").dailyBudget, 500);
+});
+
+test("campaignSchedule: ad set budgets and end dates", () => {
+  const sets = { data: [
+    { effective_status: "ACTIVE", start_time: "2026-12-05T00:00:00Z", end_time: "2026-12-10T00:00:00Z", daily_budget: "300" },
+    { effective_status: "ACTIVE", start_time: "2026-12-03T00:00:00Z", end_time: "2026-12-12T00:00:00Z", daily_budget: "200" },
+    { effective_status: "PAUSED", daily_budget: "9999" },
+  ] };
+  const s = campaignSchedule({ adsets: sets });
+  assert.equal(s.dailyBudget, 5);
+  assert.equal(s.lifetimeBudget, null);
+  assert.equal(s.start, "2026-12-03T00:00:00.000Z");
+  assert.equal(s.end, "2026-12-12T00:00:00.000Z");
+  // One ad set with no end date: the campaign has no end date.
+  const open = campaignSchedule({ adsets: { data: [{ effective_status: "ACTIVE", end_time: "2026-12-10T00:00:00Z" }, { effective_status: "ACTIVE" }] } });
+  assert.equal(open.end, null);
 });

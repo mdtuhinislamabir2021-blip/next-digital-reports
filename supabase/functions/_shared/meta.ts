@@ -136,15 +136,18 @@ export type Delivery = "ACTIVE" | "IN_REVIEW" | "PROCESSING" | "COMPLETED" | "RE
 
 /** Fields to ask Meta for, on a campaign (or on /act_x/campaigns). */
 export const DELIVERY_FIELDS =
-  "effective_status,stop_time,lifetime_budget,budget_remaining," +
-  "adsets.limit(100){effective_status,end_time,promoted_object}," +
+  "effective_status,start_time,stop_time,daily_budget,lifetime_budget,budget_remaining," +
+  "adsets.limit(100){effective_status,start_time,end_time,daily_budget,lifetime_budget,promoted_object}," +
   "ads.limit(200){effective_status,creative{actor_id}}";
 
 type Edge = {
-  data?: { effective_status?: string; end_time?: string; promoted_object?: { page_id?: string }; creative?: { actor_id?: string } }[];
+  data?: {
+    effective_status?: string; start_time?: string; end_time?: string; daily_budget?: string; lifetime_budget?: string;
+    promoted_object?: { page_id?: string }; creative?: { actor_id?: string } }[];
 } | undefined;
 export interface DeliveryInput {
-  effective_status?: string; stop_time?: string; lifetime_budget?: string; budget_remaining?: string; adsets?: Edge; ads?: Edge;
+  effective_status?: string; start_time?: string; stop_time?: string; daily_budget?: string; lifetime_budget?: string;
+  budget_remaining?: string; adsets?: Edge; ads?: Edge;
 }
 
 const OFF = ["PAUSED", "CAMPAIGN_PAUSED", "ADSET_PAUSED", "ARCHIVED", "DELETED"];
@@ -193,4 +196,55 @@ export function deliveryStatus(c: DeliveryInput, now = Date.now()): Delivery {
   if (ads.includes("DISAPPROVED")) return "REJECTED";
   if (ads.includes("WITH_ISSUES")) return "ERROR";
   return "ACTIVE";
+}
+
+/* ------------------------- Schedule and budget ------------------------- */
+// What Ads Manager shows as the campaign's start date, end date and budget.
+// The budget sits on the campaign (Advantage campaign budget) or on its ad
+// sets. Meta gives amounts in the currency's smallest unit (cents for USD).
+
+/** Currencies Meta counts in whole units (no cents). */
+const WHOLE_UNIT_CURRENCIES = ["CLP", "COP", "CRC", "HUF", "IDR", "ISK", "JPY", "KRW", "PYG", "TWD", "VND"];
+
+export function budgetFromMinor(v: unknown, currency = "USD"): number {
+  const n = Number(v ?? 0);
+  if (!Number.isFinite(n) || n <= 0) return 0;
+  return WHOLE_UNIT_CURRENCIES.includes(currency.toUpperCase()) ? Math.round(n) : Math.round(n) / 100;
+}
+
+export interface Schedule {
+  start: string | null;
+  end: string | null;
+  /** Total budget for the whole campaign, or null when it has none. */
+  lifetimeBudget: number | null;
+  /** Budget per day, or null when it has none. */
+  dailyBudget: number | null;
+}
+
+const validTime = (t: string | undefined) => (t && Number.isFinite(Date.parse(t)) ? new Date(t).toISOString() : null);
+
+export function campaignSchedule(c: DeliveryInput, currency = "USD"): Schedule {
+  const all = c.adsets?.data ?? [];
+  const on = all.filter((s) => !OFF.includes(s.effective_status ?? ""));
+  const sets = on.length > 0 ? on : all;
+
+  const starts = [validTime(c.start_time), ...sets.map((s) => validTime(s.start_time))].filter((t): t is string => !!t);
+  const start = validTime(c.start_time) ?? (starts.length ? starts.sort()[0] : null);
+
+  let end = validTime(c.stop_time);
+  if (!end && sets.length > 0) {
+    const ends = sets.map((s) => validTime(s.end_time));
+    // Only a real end date when every ad set has one.
+    if (ends.every((t) => !!t)) end = (ends as string[]).sort().at(-1) ?? null;
+  }
+
+  const campLife = budgetFromMinor(c.lifetime_budget, currency);
+  const campDaily = budgetFromMinor(c.daily_budget, currency);
+  if (campLife > 0 || campDaily > 0) {
+    return { start, end, lifetimeBudget: campLife || null, dailyBudget: campDaily || null };
+  }
+  const round = (n: number) => Math.round(n * 100) / 100;
+  const life = round(sets.reduce((a, s) => a + budgetFromMinor(s.lifetime_budget, currency), 0));
+  const daily = round(sets.reduce((a, s) => a + budgetFromMinor(s.daily_budget, currency), 0));
+  return { start, end, lifetimeBudget: life || null, dailyBudget: daily || null };
 }

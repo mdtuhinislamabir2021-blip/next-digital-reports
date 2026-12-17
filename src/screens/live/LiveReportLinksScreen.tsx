@@ -1,12 +1,24 @@
 "use client";
 
-import { Copy, KeyRound, Plus, ShieldCheck } from "lucide-react";
+import { Copy, KeyRound, MessageCircle, Plus, ShieldCheck } from "lucide-react";
 import { useState, useTransition } from "react";
 import { generateReportLink, revokeLink } from "@/lib/actions/admin";
 import { AdminShell } from "@/components/layout/AdminShell";
 import { Button, Card, Field, inputCls, Modal, PageHeader, StatusBadge, Table, Toast, useToast } from "@/components/ui";
 import type { CampaignRow, ReportLinkRow } from "@/lib/data/admin";
 import { fmt } from "@/lib/metrics";
+
+/** The message the client gets. The link sits on its own line so WhatsApp makes it clickable. */
+function clientMessage(url: string, campaignId: string): string {
+  return [
+    "Hello! Here is your Facebook ad campaign report from Next Digital.",
+    "",
+    `Report link: ${url}`,
+    `Campaign ID: ${campaignId}`,
+    "",
+    "Open the link and enter the Campaign ID. You will see your spend, messages, reach, engagement, start and end dates and budget.",
+  ].join("\n");
+}
 
 function linkStatus(l: ReportLinkRow): string {
   if (l.revokedAt) return "revoked";
@@ -142,14 +154,23 @@ export function LiveReportLinksScreen({
             <p className="text-sm text-zinc-400">Copy it now. For security the full link is never shown again.</p>
             <div className="break-all rounded-lg border border-white/10 bg-ink-900 p-3 font-mono text-sm text-white">{created.url}</div>
             <p className="text-sm text-zinc-400">
-              Send the client this link and their campaign ID{" "}
+              Press <span className="font-semibold text-white">Send on WhatsApp</span>, pick the client&apos;s chat and press Send.
+              The message has the link and their campaign ID{" "}
               <span className="font-mono text-white">{created.metaCampaignId}</span>.
             </p>
             <div className="flex flex-wrap justify-end gap-2">
               <Button variant="secondary" onClick={() => copy(created.url)}><Copy className="h-4 w-4" /> Copy link</Button>
-              <Button onClick={() => copy(`Your campaign report: ${created.url}\nCampaign ID: ${created.metaCampaignId}\nOpen the link and enter the Campaign ID to see your results.`)}>
+              <Button variant="secondary" onClick={() => copy(clientMessage(created.url, created.metaCampaignId))}>
                 <Copy className="h-4 w-4" /> Copy message for client
               </Button>
+              <a
+                href={`https://api.whatsapp.com/send?text=${encodeURIComponent(clientMessage(created.url, created.metaCampaignId))}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-10 items-center gap-2 rounded-lg bg-[#25D366] px-4 text-sm font-semibold text-black hover:brightness-95"
+              >
+                <MessageCircle className="h-4 w-4" /> Send on WhatsApp
+              </a>
             </div>
           </div>
         )}

@@ -170,7 +170,10 @@ export const REPORT_TIME_ZONE = "Asia/Dhaka";
 
 export interface ClientReport {
   clientName: string;
-  campaign: { name: string; metaCampaignId: string; status: string; lastSyncedAt: string | null; lifetimeReach: number };
+  campaign: {
+    name: string; metaCampaignId: string; status: string; lastSyncedAt: string | null; lifetimeReach: number;
+    startTime: string | null; endTime: string | null; lifetimeBudget: number | null; dailyBudget: number | null; currency: string;
+  };
   daily: DailyInsight[];
   periodReach: Partial<Record<"today" | "last_7d" | "last_30d" | "lifetime", number>>;
   today: string;
@@ -195,7 +198,9 @@ export async function getClientReport(token: string): Promise<ClientReport | nul
   if (!data || typeof data !== "object") return null;
   const d = data as {
     client_name: string;
-    campaign: { name: string; meta_campaign_id: string; status: string; effective_status: string; delivery_status?: string; lifetime_reach: number; last_synced_at: string | null };
+    campaign: { name: string; meta_campaign_id: string; status: string; effective_status: string; delivery_status?: string; lifetime_reach: number; last_synced_at: string | null;
+      start_time?: string | null; end_time?: string | null; lifetime_budget?: number | string | null; daily_budget?: number | string | null; currency?: string;
+    };
     daily: { date: string; spend_usd: number; impressions: number; reach: number; clicks: number; link_clicks: number; messages: number; engagement: number }[];
     period_reach: Record<string, { reach: number }>;
   };
@@ -213,6 +218,11 @@ export async function getClientReport(token: string): Promise<ClientReport | nul
       status,
       lastSyncedAt: d.campaign.last_synced_at,
       lifetimeReach: num(d.campaign.lifetime_reach),
+      startTime: d.campaign.start_time ?? null,
+      endTime: d.campaign.end_time ?? null,
+      lifetimeBudget: num(d.campaign.lifetime_budget) || null,
+      dailyBudget: num(d.campaign.daily_budget) || null,
+      currency: d.campaign.currency || "USD",
     },
     daily: (d.daily ?? []).map((r) => ({
       date: String(r.date).slice(0, 10),
