@@ -237,7 +237,7 @@ function friendlySyncError(msg: string): string {
 const accountLabel = (a: AdAccountRow) => (a.name ? `${a.name} (${a.metaAdAccountId})` : a.metaAdAccountId);
 
 const STATUS_LABEL: Record<string, string> = {
-  ACTIVE: "চালু", IN_REVIEW: "রিভিউ চলছে", PROCESSING: "প্রস্তুত হচ্ছে", ERROR: "সমস্যা", REJECTED: "বাতিল (Meta)", COMPLETED: "শেষ হয়েছে",
+  ACTIVE: "Active", IN_REVIEW: "In review", PROCESSING: "Processing", ERROR: "Error", REJECTED: "Rejected", COMPLETED: "Completed",
 };
 const STATUS_CLS: Record<string, string> = {
   ACTIVE: "bg-emerald-500/10 text-emerald-400 ring-emerald-500/20",
@@ -248,13 +248,13 @@ const STATUS_CLS: Record<string, string> = {
   COMPLETED: "bg-zinc-500/10 text-zinc-300 ring-zinc-500/20",
 };
 const FILTERS: { key: string; label: string; match: string[] }[] = [
-  { key: "running", label: "চলমান", match: ["ACTIVE", "IN_REVIEW", "PROCESSING"] },
-  { key: "ACTIVE", label: "চালু", match: ["ACTIVE"] },
-  { key: "IN_REVIEW", label: "রিভিউ চলছে", match: ["IN_REVIEW"] },
-  { key: "PROCESSING", label: "প্রস্তুত হচ্ছে", match: ["PROCESSING"] },
-  { key: "problem", label: "বাতিল / সমস্যা", match: ["REJECTED", "ERROR"] },
-  { key: "COMPLETED", label: "শেষ হয়েছে", match: ["COMPLETED"] },
-  { key: "all", label: "সব", match: [] },
+  { key: "running", label: "Running", match: ["ACTIVE", "IN_REVIEW", "PROCESSING"] },
+  { key: "ACTIVE", label: "Active", match: ["ACTIVE"] },
+  { key: "IN_REVIEW", label: "In review", match: ["IN_REVIEW"] },
+  { key: "PROCESSING", label: "Processing", match: ["PROCESSING"] },
+  { key: "problem", label: "Rejected / Error", match: ["REJECTED", "ERROR"] },
+  { key: "COMPLETED", label: "Completed", match: ["COMPLETED"] },
+  { key: "all", label: "All", match: [] },
 ];
 
 const pageLabel = (c: MetaCampaignOption) => c.pageName ?? null;
