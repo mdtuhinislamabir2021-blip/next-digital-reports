@@ -103,13 +103,29 @@ export function LiveReportLinksScreen({
             });
           }}
         >
-          <Field label="Campaign">
-            <select name="campaign" className={inputCls} required>
-              {campaigns.map((c) => (
-                <option key={c.id} value={c.id}>{c.clientName} — {c.name || c.metaCampaignId}</option>
+          <Field
+            label="Campaign"
+            hint={campaigns.length <= 1
+              ? "Only campaigns you have added show here. Add more with the button below."
+              : `${campaigns.length} campaigns. Only campaigns you have added show here.`}
+          >
+            <select name="campaign" className={inputCls} required defaultValue="">
+              <option value="" disabled>Choose a client and campaign…</option>
+              {Array.from(new Set(campaigns.map((c) => c.clientName))).sort((a, b) => a.localeCompare(b)).map((client) => (
+                <optgroup key={client} label={client}>
+                  {campaigns.filter((c) => c.clientName === client).map((c) => (
+                    <option key={c.id} value={c.id}>{c.name || c.metaCampaignId}</option>
+                  ))}
+                </optgroup>
               ))}
             </select>
           </Field>
+          <a
+            href="/admin/campaigns#add"
+            className="flex items-center gap-2 rounded-lg border border-dashed border-brand/40 bg-brand/[.06] px-3 py-2.5 text-sm font-semibold text-white hover:bg-brand/10"
+          >
+            <Plus className="h-4 w-4 text-brand" /> Add another client or campaign
+          </a>
           <Field label="Label" hint="For your reference, e.g. who receives it."><input name="label" className={inputCls} maxLength={120} placeholder="Aurora — marketing manager" /></Field>
           <Field label="Expires (optional)" hint="The link stops working after this day."><input name="expires" type="date" className={inputCls} /></Field>
           {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
