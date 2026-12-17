@@ -118,9 +118,12 @@ export function AdminShell({
         <div className="flex min-w-0 flex-1 flex-col">
           <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-brand/20 bg-ink-950/90 px-4 backdrop-blur lg:hidden">
             <Logo />
+            <div className="flex items-center gap-1">
+            <InstallAppButton compact className="!px-2.5" />
             <button onClick={() => setOpen(true)} className="rounded-lg p-2.5 text-zinc-300 hover:bg-white/5" aria-label="মেনু খুলুন">
               <Menu className="h-5 w-5" />
             </button>
+            </div>
           </header>
           {open && (
             <div className="fixed inset-0 z-40 bg-black/70 lg:hidden" onClick={() => setOpen(false)}>

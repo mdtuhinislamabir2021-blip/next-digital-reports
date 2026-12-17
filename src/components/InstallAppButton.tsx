@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { Download, Share, X } from "lucide-react";
+import { Download, Share, Smartphone, X } from "lucide-react";
 
 // What kind of browser this is. On the server we say "app" so nothing renders there.
 type Kind = "app" | "ios" | "mac" | "other";
@@ -24,7 +24,7 @@ type InstallPrompt = Event & { prompt: () => Promise<void>; userChoice: Promise<
  * browser's own install dialog. On iPhone/iPad Safari there is no such dialog,
  * so it shows the two taps needed. Hidden once the site is already open as an app.
  */
-export function InstallAppButton({ className = "" }: { className?: string }) {
+export function InstallAppButton({ className = "", variant = "button", compact = false }: { className?: string; variant?: "button" | "card"; compact?: boolean }) {
   const [prompt, setPrompt] = useState<InstallPrompt | null>(null);
   const kind = useSyncExternalStore(noSubscribe, detect, () => "app" as const);
   const ios = kind === "ios";
@@ -56,15 +56,34 @@ export function InstallAppButton({ className = "" }: { className?: string }) {
     }
   };
 
+  const button = (
+    <button
+      type="button"
+      onClick={click}
+      aria-label="অ্যাপ হিসেবে ইনস্টল করুন"
+      className={variant === "card"
+        ? "inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-brand px-4 text-sm font-semibold text-white hover:brightness-110"
+        : `inline-flex items-center gap-2 rounded-lg border border-brand/40 bg-brand/10 px-3 py-2 text-xs font-semibold text-white hover:bg-brand/20 ${className}`}
+    >
+      <Download className={variant === "card" ? "h-4 w-4" : "h-4 w-4 text-brand"} />
+      {compact ? <span className="sr-only">অ্যাপ হিসেবে ইনস্টল করুন</span> : "অ্যাপ হিসেবে ইনস্টল করুন"}
+    </button>
+  );
+
   return (
     <>
-      <button
-        type="button"
-        onClick={click}
-        className={`inline-flex items-center gap-2 rounded-lg border border-brand/40 bg-brand/10 px-3 py-2 text-xs font-semibold text-white hover:bg-brand/20 ${className}`}
-      >
-        <Download className="h-4 w-4 text-brand" /> অ্যাপ হিসেবে ইনস্টল করুন
-      </button>
+      {variant === "card" ? (
+        <div className={`flex flex-col gap-4 rounded-2xl border border-brand/30 bg-gradient-to-r from-brand/[.12] to-transparent p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5 ${className}`}>
+          <div className="flex items-start gap-3">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand/15"><Smartphone className="h-5 w-5 text-brand" /></span>
+            <div>
+              <p className="font-bold text-white">এই রিপোর্টটা ফোনে অ্যাপ হিসেবে রাখুন</p>
+              <p className="mt-0.5 text-sm text-zinc-400">পরেরবার লিংক খুঁজতে হবে না। হোম স্ক্রিনের আইকনে চাপলেই আপনার রিপোর্ট খুলবে।</p>
+            </div>
+          </div>
+          {button}
+        </div>
+      ) : button}
       {help && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-4 sm:items-center" onClick={() => setHelp(false)}>
           <div className="w-full max-w-sm rounded-2xl border border-white/10 bg-ink-950 p-5 text-sm text-zinc-200" onClick={(e) => e.stopPropagation()}>
