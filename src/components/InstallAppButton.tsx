@@ -24,7 +24,11 @@ type InstallPrompt = Event & { prompt: () => Promise<void>; userChoice: Promise<
  * browser's own install dialog. On iPhone/iPad Safari there is no such dialog,
  * so it shows the two taps needed. Hidden once the site is already open as an app.
  */
-export function InstallAppButton({ className = "", variant = "button", compact = false }: { className?: string; variant?: "button" | "card"; compact?: boolean }) {
+export function InstallAppButton({
+  className = "", variant = "button", compact = false,
+  title = "এই রিপোর্টটা ফোনে অ্যাপ হিসেবে রাখুন",
+  text = "পরেরবার লিংক খুঁজতে হবে না। হোম স্ক্রিনের আইকনে চাপলেই আপনার রিপোর্ট খুলবে।",
+}: { className?: string; variant?: "button" | "card"; compact?: boolean; title?: string; text?: string }) {
   const [prompt, setPrompt] = useState<InstallPrompt | null>(null);
   const kind = useSyncExternalStore(noSubscribe, detect, () => "app" as const);
   const ios = kind === "ios";
@@ -77,8 +81,8 @@ export function InstallAppButton({ className = "", variant = "button", compact =
           <div className="flex items-start gap-3">
             <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand/15"><Smartphone className="h-5 w-5 text-brand" /></span>
             <div>
-              <p className="font-bold text-white">এই রিপোর্টটা ফোনে অ্যাপ হিসেবে রাখুন</p>
-              <p className="mt-0.5 text-sm text-zinc-400">পরেরবার লিংক খুঁজতে হবে না। হোম স্ক্রিনের আইকনে চাপলেই আপনার রিপোর্ট খুলবে।</p>
+              <p className="font-bold text-white">{title}</p>
+              <p className="mt-0.5 text-sm text-zinc-400">{text}</p>
             </div>
           </div>
           {button}
