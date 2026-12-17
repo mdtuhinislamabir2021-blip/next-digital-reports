@@ -4,7 +4,9 @@ import { KeyRound, Lock, MailCheck } from "lucide-react";
 import Link from "next/link";
 import { useActionState, useState } from "react";
 import { Button, Field, inputCls, PrototypeBanner } from "@/components/ui";
+import { BrandStripe } from "@/components/Brand";
 import { Logo } from "@/components/ui/Logo";
+import { BRAND } from "@/lib/brand";
 import { useNav } from "@/lib/nav/NavContext";
 
 type SignInState = { error: string | null; email?: string };
@@ -156,9 +158,10 @@ function LoginLayout({ banner, children }: { banner?: boolean; children: React.R
   return (
     <div className="flex min-h-screen flex-col">
       {banner && <PrototypeBanner />}
+      <BrandStripe />
       <div className="grid flex-1 lg:grid-cols-2">
-        <div className="relative hidden overflow-hidden bg-ink-950 lg:block">
-          <div className="absolute -left-32 top-1/4 h-[480px] w-[480px] rounded-full bg-brand/30 blur-[120px]" />
+        <div className="relative hidden overflow-hidden bg-gradient-to-br from-[#2a0306] via-ink-950 to-ink-950 lg:block">
+          <div className="absolute -left-32 top-1/4 h-[480px] w-[480px] rounded-full bg-brand/40 blur-[120px]" />
           <div className="relative flex h-full flex-col justify-between p-12">
             <Logo />
             <div>
@@ -169,8 +172,16 @@ function LoginLayout({ banner, children }: { banner?: boolean; children: React.R
                 Connect your Meta ad account once. Next Digital keeps campaign insights in sync and gives each
                 client a private report for their campaign only.
               </p>
+              <ul className="mt-8 max-w-md space-y-3">
+                {BRAND.messages.slice(0, 2).map((m) => (
+                  <li key={m} className="flex gap-3 text-sm text-zinc-300">
+                    <span aria-hidden="true" className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-brand" />
+                    {m}
+                  </li>
+                ))}
+              </ul>
             </div>
-            <p className="text-xs text-zinc-600">© 2026 Next Digital. Admin access only.</p>
+            <p className="text-xs text-zinc-500">© 2026 Next Digital · {BRAND.tagline}</p>
           </div>
         </div>
         <div className="flex items-center justify-center px-5 py-12">{children}</div>

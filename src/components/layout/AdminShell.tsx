@@ -4,7 +4,9 @@ import {
   BarChart3, Link2, LogOut, Menu, Megaphone, PlugZap, RefreshCw, Users, X,
 } from "lucide-react";
 import { useState, type ReactNode } from "react";
+import { BrandStripe } from "@/components/Brand";
 import { Logo } from "@/components/ui/Logo";
+import { BRAND } from "@/lib/brand";
 import { cn, PrototypeBanner } from "@/components/ui";
 import { NavLink, useNav } from "@/lib/nav/NavContext";
 import type { RouteKey } from "@/lib/nav/routes";
@@ -28,11 +30,11 @@ function Nav({ active, onNavigate }: { active: RouteKey; onNavigate?: () => void
           className={cn(
             "flex h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium transition",
             active === to
-              ? "bg-brand/10 text-white ring-1 ring-inset ring-brand/30"
+              ? "bg-brand text-white shadow-[0_8px_24px_-10px_rgba(227,6,19,.8)]"
               : "text-zinc-400 hover:bg-white/5 hover:text-white",
           )}
         >
-          <Icon className={cn("h-[18px] w-[18px]", active === to && "text-brand")} />
+          <Icon className="h-[18px] w-[18px]" />
           {label}
         </NavLink>
       ))}
@@ -94,13 +96,17 @@ export function AdminShell({
   return (
     <div className="flex min-h-screen flex-col">
       {prototype && <PrototypeBanner />}
+      <BrandStripe />
       <div className="flex flex-1">
-        <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col justify-between border-r border-white/[.06] bg-ink-950 p-4 lg:flex">
+        <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col justify-between border-r border-brand/15 bg-gradient-to-b from-ink-950 via-ink-950 to-[#1a0507] p-4 lg:flex">
           <div>
             <div className="px-2 pb-6 pt-2"><Logo /></div>
             <Nav active={active} />
           </div>
           <div className="space-y-3">
+            <p className="rounded-xl border border-brand/20 bg-brand/[.07] p-3 text-xs leading-relaxed text-zinc-300">
+              <span className="font-bold text-brand">{BRAND.name}:</span> {BRAND.messages[0]}
+            </p>
             {account && <AccountCard account={account} />}
             {adminEmail && <div className="truncate px-3 text-xs text-zinc-500" title={adminEmail}>{adminEmail}</div>}
             <SignOut />
@@ -108,7 +114,7 @@ export function AdminShell({
         </aside>
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-white/[.06] bg-ink-950/90 px-4 backdrop-blur lg:hidden">
+          <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-brand/20 bg-ink-950/90 px-4 backdrop-blur lg:hidden">
             <Logo />
             <button onClick={() => setOpen(true)} className="rounded-lg p-2.5 text-zinc-300 hover:bg-white/5" aria-label="Open menu">
               <Menu className="h-5 w-5" />

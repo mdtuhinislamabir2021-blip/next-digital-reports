@@ -3,6 +3,7 @@
 import { AlertTriangle, ArrowRight, ShieldCheck } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { ContactButtons } from "@/components/Brand";
 import { ClientShell } from "@/components/layout/ClientShell";
 import { Button, Field, inputCls } from "@/components/ui";
 
@@ -84,6 +85,7 @@ export function ReportInactiveScreen() {
         <AlertTriangle className="mx-auto h-10 w-10 text-brand" />
         <h1 className="mt-4 text-2xl font-bold">This report link is not active</h1>
         <p className="mt-2 text-zinc-400">It may have expired or been revoked. Please contact your Next Digital account manager.</p>
+        <ContactButtons className="mt-6 justify-center" context="my report link" />
       </div>
     </ClientShell>
   );

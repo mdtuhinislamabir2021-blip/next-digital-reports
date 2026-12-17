@@ -5,6 +5,7 @@ import {
 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { BrandMessageBand } from "@/components/Brand";
 import { ClientShell } from "@/components/layout/ClientShell";
 import { cn, StatusBadge } from "@/components/ui";
 import { computeTotals, fmt } from "@/lib/metrics";
@@ -184,7 +185,7 @@ export function ReportView({ data, banner = false }: { data: ReportData; banner?
                     key={s.key}
                     type="button"
                     onClick={() => setSeries(s)}
-                    className={cn("h-8 rounded-full px-3 text-xs font-semibold ring-1 transition", series.key === s.key ? "bg-white text-ink-900 ring-white" : "text-zinc-400 ring-white/10 hover:text-white")}
+                    className={cn("h-8 rounded-full px-3 text-xs font-semibold ring-1 transition", series.key === s.key ? "bg-brand text-white ring-brand" : "text-zinc-400 ring-white/10 hover:text-white")}
                   >
                     {s.label}
                   </button>
@@ -245,6 +246,9 @@ export function ReportView({ data, banner = false }: { data: ReportData; banner?
           </div>
         </>
       )}
+      <div className="mt-8">
+        <BrandMessageBand context={campaign.name ? `my campaign "${campaign.name}"` : "my campaign"} />
+      </div>
     </ClientShell>
   );
 }
