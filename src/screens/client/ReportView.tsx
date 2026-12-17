@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  CalendarRange, Clock, DollarSign, Eye, Heart, Link2, MessageCircle, MousePointerClick, Percent, RefreshCw, Tag, TrendingUp, Users,
+  CalendarCheck, CalendarClock, CalendarRange, Clock, Wallet, DollarSign, Eye, Heart, Link2, MessageCircle, MousePointerClick, Percent, RefreshCw, Tag, TrendingUp, Users,
 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
@@ -24,6 +24,12 @@ export interface ReportData {
     status: string;
     lastSyncedAt: string | null;
     lifetimeReach: number;
+    /** From Ads Manager. Missing until the next sync after this was added. */
+    startTime?: string | null;
+    endTime?: string | null;
+    lifetimeBudget?: number | null;
+    dailyBudget?: number | null;
+    currency?: string;
   };
   /** One row per day, oldest first. */
   daily: DailyInsight[];
@@ -47,6 +53,57 @@ const SERIES = [
   { key: "linkClicks", label: "Link clicks", format: fmt.int },
   { key: "impressions", label: "Impressions", format: fmt.int },
 ] as const;
+
+const dhakaDate = (iso: string) =>
+  new Date(iso).toLocaleDateString("en-US", { timeZone: "Asia/Dhaka", month: "short", day: "numeric", year: "numeric" });
+
+function money(n: number, currency = "USD") {
+  try {
+    return new Intl.NumberFormat("en-US", { style: "currency", currency }).format(n);
+  } catch {
+    return fmt.usd(n);
+  }
+}
+
+/** Start, end, budget and total spent: the campaign at a glance. */
+function CampaignDetails({ campaign, totalSpend, today }: { campaign: ReportData["campaign"]; totalSpend: number; today: string }) {
+  const cur = campaign.currency || "USD";
+  const budgetParts = [
+    campaign.lifetimeBudget ? `${money(campaign.lifetimeBudget, cur)} total` : null,
+    campaign.dailyBudget ? `${money(campaign.dailyBudget, cur)} per day` : null,
+  ].filter(Boolean);
+  const ended = campaign.endTime ? new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka" }).format(new Date(campaign.endTime)) < today : false;
+  const items = [
+    { label: "Started", value: campaign.startTime ? dhakaDate(campaign.startTime) : "—", icon: CalendarClock, sub: undefined as string | undefined },
+    {
+      label: ended ? "Ended" : "Ends",
+      value: campaign.endTime ? dhakaDate(campaign.endTime) : "No end date",
+      icon: CalendarCheck,
+      sub: campaign.endTime ? undefined : "Runs until it is turned off",
+    },
+    { label: "Budget", value: budgetParts[0] ?? "—", icon: Wallet, sub: budgetParts[1] ?? undefined },
+    {
+      label: "Total spent so far",
+      value: fmt.usd(totalSpend),
+      icon: DollarSign,
+      sub: campaign.lifetimeBudget ? `${Math.min(100, Math.round((totalSpend / campaign.lifetimeBudget) * 100))}% of budget used` : undefined,
+    },
+  ];
+  return (
+    <div className="mt-6 rounded-2xl border border-white/[.07] bg-ink-800 p-5">
+      <h2 className="mb-4 font-semibold">Campaign details</h2>
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        {items.map(({ label, value, icon: Icon, sub }) => (
+          <div key={label}>
+            <div className="flex items-center gap-2 text-xs font-medium text-zinc-400"><Icon className="h-4 w-4 text-brand" /> {label}</div>
+            <div className="mt-1.5 text-lg font-bold tracking-tight text-white">{value}</div>
+            {sub && <div className="text-xs text-zinc-500">{sub}</div>}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 function addDays(iso: string, n: number): string {
   const d = new Date(iso + "T00:00:00Z");
@@ -80,6 +137,7 @@ export function ReportView({ data, banner = false }: { data: ReportData; banner?
     : period === "lifetime" ? (data.periodReach.lifetime ?? (campaign.lifetimeReach || null))
     : (data.periodReach[period] ?? null);
   const t = computeTotals(rows, reach ?? 0);
+  const totalSpend = useMemo(() => daily.reduce((a, r) => a + r.spendUsd, 0), [daily]);
 
   const updated = campaign.lastSyncedAt ? `Updated ${fmt.dateTime(campaign.lastSyncedAt)}` : "Not synced yet";
   const hero = [
@@ -128,6 +186,8 @@ export function ReportView({ data, banner = false }: { data: ReportData; banner?
           </div>
         )}
       </div>
+
+      <CampaignDetails campaign={campaign} totalSpend={totalSpend} today={today} />
 
       {daily.length === 0 ? (
         <div className="mt-10 rounded-2xl border border-white/[.07] bg-ink-800 px-6 py-14 text-center">
