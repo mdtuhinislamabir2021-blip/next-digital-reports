@@ -126,7 +126,7 @@ export async function listCampaigns(): Promise<CampaignRow[]> {
   const db = await createSupabaseServerClient();
   const { data, error } = await db
     .from("campaigns")
-    .select("id, meta_campaign_id, name, status, effective_status, last_synced_at, last_sync_error, client_id, ad_account_id, client:clients(name), ad_account:meta_ad_accounts(meta_ad_account_id, name)")
+    .select("id, meta_campaign_id, name, status, effective_status, delivery_status, last_synced_at, last_sync_error, client_id, ad_account_id, client:clients(name), ad_account:meta_ad_accounts(meta_ad_account_id, name)")
     .order("created_at", { ascending: false });
   if (error || !data) fail("campaigns", error);
   return data.map((c: Raw) => {
@@ -137,7 +137,8 @@ export async function listCampaigns(): Promise<CampaignRow[]> {
       metaCampaignId: c.meta_campaign_id as string,
       name: c.name as string,
       status: c.status as string,
-      effectiveStatus: c.effective_status as string,
+      // What Ads Manager shows (Active / In review / Completed ...), once synced.
+      effectiveStatus: c.delivery_status && c.delivery_status !== "UNKNOWN" ? (c.delivery_status as string) : (c.effective_status as string),
       lastSyncedAt: (c.last_synced_at as string | null) ?? null,
       lastSyncError: (c.last_sync_error as string | null) ?? null,
       clientId: c.client_id as string,

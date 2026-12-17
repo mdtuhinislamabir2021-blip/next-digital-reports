@@ -125,3 +125,53 @@ export async function hmacSha256Hex(key: string, text: string): Promise<string> 
   const sig = await crypto.subtle.sign("HMAC", k, new TextEncoder().encode(text));
   return [...new Uint8Array(sig)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
+
+/* ------------------------- Delivery status ------------------------- */
+// Ads Manager's "Delivery" column is not one Meta field. A campaign can be
+// ACTIVE in the API while Ads Manager shows "In review" (its ads are being
+// reviewed), "Completed" (its end date has passed) or "Rejected". This works
+// it out the same way, from the campaign, its ad sets and its ads.
+
+export type Delivery = "ACTIVE" | "IN_REVIEW" | "PROCESSING" | "COMPLETED" | "REJECTED" | "ERROR" | "OFF" | "DELETED" | "UNKNOWN";
+
+/** Fields to ask Meta for, on a campaign (or on /act_x/campaigns). */
+export const DELIVERY_FIELDS =
+  "effective_status,stop_time,adsets.limit(100){effective_status,end_time},ads.limit(200){effective_status}";
+
+type Edge = { data?: { effective_status?: string; end_time?: string }[] } | undefined;
+export interface DeliveryInput { effective_status?: string; stop_time?: string; adsets?: Edge; ads?: Edge }
+
+const OFF = ["PAUSED", "CAMPAIGN_PAUSED", "ADSET_PAUSED", "ARCHIVED", "DELETED"];
+const REVIEW = ["PENDING_REVIEW"];
+const PROCESS = ["IN_PROCESS", "PREAPPROVED", "PENDING_BILLING_INFO"];
+const ended = (t: string | undefined, now: number) => !!t && Number.isFinite(Date.parse(t)) && Date.parse(t) <= now;
+
+export function deliveryStatus(c: DeliveryInput, now = Date.now()): Delivery {
+  const eff = c.effective_status ?? "";
+  if (eff === "DELETED" || eff === "ARCHIVED") return "DELETED";
+  if (OFF.includes(eff)) return "OFF";
+  if (ended(c.stop_time, now)) return "COMPLETED";
+  if (REVIEW.includes(eff)) return "IN_REVIEW";
+  if (PROCESS.includes(eff)) return "PROCESSING";
+  if (eff === "DISAPPROVED") return "REJECTED";
+  if (eff === "WITH_ISSUES") return "ERROR";
+  if (eff !== "ACTIVE") return "UNKNOWN";
+
+  // Campaign is on. Look at the ad sets that are switched on.
+  const sets = (c.adsets?.data ?? []).filter((s) => !OFF.includes(s.effective_status ?? ""));
+  if (c.adsets?.data && c.adsets.data.length > 0) {
+    if (sets.length === 0) return "OFF";
+    if (sets.every((s) => ended(s.end_time, now))) return "COMPLETED";
+  }
+
+  // Then the ads that are switched on. One running ad makes it Active.
+  const ads = (c.ads?.data ?? []).map((a) => a.effective_status ?? "").filter((s) => !OFF.includes(s));
+  if (!c.ads?.data || c.ads.data.length === 0) return "ACTIVE";
+  if (ads.length === 0) return "OFF";
+  if (ads.includes("ACTIVE")) return "ACTIVE";
+  if (ads.some((s) => REVIEW.includes(s))) return "IN_REVIEW";
+  if (ads.some((s) => PROCESS.includes(s))) return "PROCESSING";
+  if (ads.includes("DISAPPROVED")) return "REJECTED";
+  if (ads.includes("WITH_ISSUES")) return "ERROR";
+  return "ACTIVE";
+}

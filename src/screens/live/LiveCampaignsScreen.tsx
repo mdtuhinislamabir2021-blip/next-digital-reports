@@ -221,14 +221,12 @@ function friendlySyncError(msg: string): string {
 const accountLabel = (a: AdAccountRow) => (a.name ? `${a.name} (${a.metaAdAccountId})` : a.metaAdAccountId);
 
 const STATUS_LABEL: Record<string, string> = {
-  ACTIVE: "Active", PENDING_REVIEW: "In review", IN_PROCESS: "Processing", PREAPPROVED: "Processing", WITH_ISSUES: "With issues",
+  ACTIVE: "Active", IN_REVIEW: "In review", PROCESSING: "Processing",
 };
 const STATUS_CLS: Record<string, string> = {
   ACTIVE: "bg-emerald-500/10 text-emerald-400 ring-emerald-500/20",
-  PENDING_REVIEW: "bg-sky-500/10 text-sky-300 ring-sky-500/20",
-  IN_PROCESS: "bg-sky-500/10 text-sky-300 ring-sky-500/20",
-  PREAPPROVED: "bg-sky-500/10 text-sky-300 ring-sky-500/20",
-  WITH_ISSUES: "bg-amber-500/10 text-amber-300 ring-amber-500/20",
+  IN_REVIEW: "bg-sky-500/10 text-sky-300 ring-sky-500/20",
+  PROCESSING: "bg-violet-500/10 text-violet-300 ring-violet-500/20",
 };
 
 /**
@@ -310,7 +308,7 @@ function CampaignPicker({ adAccounts, existing }: { adAccounts: AdAccountRow[]; 
                       <span className="block truncate text-sm font-medium text-white">{c.name || "(no name)"}</span>
                       <span className="block font-mono text-xs text-zinc-500">{c.id}{added ? " · already added" : ""}</span>
                     </span>
-                    <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold ring-1 ring-inset", STATUS_CLS[c.status] ?? STATUS_CLS.WITH_ISSUES)}>
+                    <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold ring-1 ring-inset", STATUS_CLS[c.status] ?? STATUS_CLS.IN_REVIEW)}>
                       {STATUS_LABEL[c.status] ?? c.status}
                     </span>
                   </button>
