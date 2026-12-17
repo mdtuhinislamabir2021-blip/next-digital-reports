@@ -63,7 +63,7 @@ export function LiveReportLinksScreen({
                   </td>
                   <td>
                     <div className="text-zinc-300">{l.campaignName || <span className="font-mono text-xs">{l.metaCampaignId}</span>}</div>
-                    <div className="text-xs text-zinc-500">{l.clientName}</div>
+                    <div className="text-xs text-zinc-500">{l.clientName} · <span className="font-mono">ID {l.metaCampaignId}</span></div>
                   </td>
                   <td className="text-zinc-300">
                     {l.viewCount}
@@ -114,7 +114,7 @@ export function LiveReportLinksScreen({
               {Array.from(new Set(campaigns.map((c) => c.clientName))).sort((a, b) => a.localeCompare(b)).map((client) => (
                 <optgroup key={client} label={client}>
                   {campaigns.filter((c) => c.clientName === client).map((c) => (
-                    <option key={c.id} value={c.id}>{c.name || c.metaCampaignId}</option>
+                    <option key={c.id} value={c.id}>{c.name || c.metaCampaignId} · ID {c.metaCampaignId}</option>
                   ))}
                 </optgroup>
               ))}
@@ -145,9 +145,11 @@ export function LiveReportLinksScreen({
               Send the client this link and their campaign ID{" "}
               <span className="font-mono text-white">{created.metaCampaignId}</span>.
             </p>
-            <div className="flex justify-end gap-2">
+            <div className="flex flex-wrap justify-end gap-2">
               <Button variant="secondary" onClick={() => copy(created.url)}><Copy className="h-4 w-4" /> Copy link</Button>
-              <Button onClick={() => setCreated(null)}>Done</Button>
+              <Button onClick={() => copy(`Your campaign report: ${created.url}\nCampaign ID: ${created.metaCampaignId}\nOpen the link and enter the Campaign ID to see your results.`)}>
+                <Copy className="h-4 w-4" /> Copy message for client
+              </Button>
             </div>
           </div>
         )}

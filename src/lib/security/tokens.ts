@@ -13,7 +13,12 @@ export const TOKEN_BYTES = 32;
 const TOKEN_RE = /^[A-Za-z0-9_-]{43}$/;
 
 export function generateReportToken(): string {
-  return randomBytes(TOKEN_BYTES).toString("base64url");
+  // Chat apps (WhatsApp, Messenger) often cut a "-" or "_" off the start or
+  // end of a pasted link, so a token always starts and ends with a letter or digit.
+  for (;;) {
+    const t = randomBytes(TOKEN_BYTES).toString("base64url");
+    if (/^[A-Za-z0-9].*[A-Za-z0-9]$/.test(t)) return t;
+  }
 }
 
 /** Cheap shape check before any database work. */
