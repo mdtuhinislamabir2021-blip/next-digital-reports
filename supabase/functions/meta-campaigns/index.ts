@@ -4,12 +4,12 @@
 // Only a signed-in admin may call it (their own login token). The Meta token
 // stays here on the server; only campaign IDs, names and statuses go back.
 import { adminFromRequest, db, graphList, json, MetaError, GRAPH } from "../_shared/server.ts";
-import { isTokenError } from "../_shared/meta.ts";
+import { DELIVERY_FIELDS, deliveryStatus, isTokenError, type DeliveryInput } from "../_shared/meta.ts";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-// Only campaigns that are running or about to run are offered.
-const LIVE = ["ACTIVE", "PENDING_REVIEW", "IN_PROCESS", "PREAPPROVED", "WITH_ISSUES"];
-const ORDER: Record<string, number> = { ACTIVE: 0, PENDING_REVIEW: 1, IN_PROCESS: 2, PREAPPROVED: 2, WITH_ISSUES: 3 };
+// Only campaigns that Ads Manager shows as Active, In review or Processing
+// are offered (worked out like Ads Manager's Delivery column).
+const ORDER: Record<string, number> = { ACTIVE: 0, IN_REVIEW: 1, PROCESSING: 2 };
 
 Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ error: "Not found" }, 404);
@@ -33,12 +33,13 @@ Deno.serve(async (req) => {
   if (!conn) return json({ error: "Meta is not connected. Connect Facebook first." }, 409);
 
   try {
-    const rows = await graphList<{ id: string; name?: string; effective_status?: string; objective?: string }>(
-      `${GRAPH}/${acct.meta_ad_account_id}/campaigns?fields=id,name,effective_status,objective&limit=200`,
-      conn.token as string, 10);
+    const rows = await graphList<{ id: string; name?: string } & DeliveryInput>(
+      `${GRAPH}/${acct.meta_ad_account_id}/campaigns?fields=id,name,${DELIVERY_FIELDS}&limit=50`,
+      conn.token as string, 20);
     const campaigns = rows
-      .filter((r) => /^[0-9]{6,25}$/.test(r.id) && LIVE.includes(r.effective_status ?? ""))
-      .map((r) => ({ id: r.id, name: (r.name ?? "").slice(0, 300), status: r.effective_status ?? "UNKNOWN" }))
+      .filter((r) => /^[0-9]{6,25}$/.test(r.id))
+      .map((r) => ({ id: r.id, name: (r.name ?? "").slice(0, 300), status: deliveryStatus(r) as string }))
+      .filter((r) => r.status in ORDER)
       .sort((a, b) => (ORDER[a.status] ?? 4) - (ORDER[b.status] ?? 4) || a.name.localeCompare(b.name));
     return json({ campaigns });
   } catch (e) {

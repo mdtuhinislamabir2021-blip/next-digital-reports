@@ -86,6 +86,11 @@ const statusStyle: Record<string, string> = {
   DELETED: "bg-zinc-500/10 text-zinc-400 ring-zinc-500/20",
   disabled: "bg-zinc-500/10 text-zinc-400 ring-zinc-500/20",
   unknown: "bg-zinc-500/10 text-zinc-400 ring-zinc-500/20",
+  PROCESSING: "bg-sky-500/10 text-sky-300 ring-sky-500/20",
+  COMPLETED: "bg-zinc-500/10 text-zinc-300 ring-zinc-500/20",
+  REJECTED: "bg-red-500/10 text-red-400 ring-red-500/20",
+  ERROR: "bg-red-500/10 text-red-400 ring-red-500/20",
+  OFF: "bg-zinc-500/10 text-zinc-400 ring-zinc-500/20",
 };
 const statusLabel: Record<string, string> = {
   ACTIVE: "Active", PAUSED: "Paused", IN_REVIEW: "In review", ARCHIVED: "Archived",
@@ -93,6 +98,7 @@ const statusLabel: Record<string, string> = {
   PENDING_REVIEW: "In review", IN_PROCESS: "Processing", PREAPPROVED: "Processing", CAMPAIGN_PAUSED: "Paused",
   ADSET_PAUSED: "Paused", WITH_ISSUES: "With issues", DISAPPROVED: "Rejected", DELETED: "Deleted",
   disabled: "Disabled", unknown: "Unknown",
+  PROCESSING: "Processing", COMPLETED: "Completed", REJECTED: "Rejected", ERROR: "Error", OFF: "Off",
 };
 
 export function StatusBadge({ status }: { status: CampaignStatus | string }) {

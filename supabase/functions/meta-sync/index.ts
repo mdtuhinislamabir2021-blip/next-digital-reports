@@ -13,8 +13,8 @@ import {
   adminFromRequest, db, graphGet, graphList, json, MetaError, timingSafeEqual, GRAPH,
 } from "../_shared/server.ts";
 import {
-  addDays, dailyInsightsUrl, isTokenError, parseDailyInsight, periodRanges, periodReachUrl,
-  REPORT_TIME_ZONE, sameAdAccount, todayIn, type DailyRow,
+  addDays, dailyInsightsUrl, DELIVERY_FIELDS, deliveryStatus, isTokenError, parseDailyInsight, periodRanges, periodReachUrl,
+  REPORT_TIME_ZONE, sameAdAccount, todayIn, type DailyRow, type DeliveryInput,
 } from "../_shared/meta.ts";
 
 const MAX_CAMPAIGNS = 200;
@@ -67,8 +67,8 @@ Deno.serve(async (req) => {
   for (const c of campaigns) {
     try {
       const info = await graphGet<{
-        name?: string; objective?: string; status?: string; effective_status?: string; account_id?: string; start_time?: string;
-      }>(`${GRAPH}/${c.meta_campaign_id}?fields=name,objective,status,effective_status,account_id,start_time`, token);
+        name?: string; objective?: string; status?: string; account_id?: string; start_time?: string;
+      } & DeliveryInput>(`${GRAPH}/${c.meta_campaign_id}?fields=name,objective,status,account_id,start_time,${DELIVERY_FIELDS}`, token);
 
       // Server-side ownership check: the campaign must be in the ad account
       // it is filed under. Otherwise nothing is saved for it.
@@ -117,6 +117,7 @@ Deno.serve(async (req) => {
             objective = ${(info.objective ?? "").slice(0, 80)},
             status = ${(info.status ?? "UNKNOWN").slice(0, 40)},
             effective_status = ${(info.effective_status ?? "UNKNOWN").slice(0, 40)},
+            delivery_status = ${deliveryStatus(info)},
             lifetime_reach = ${lifetime},
             last_synced_at = now(),
             last_sync_error = null

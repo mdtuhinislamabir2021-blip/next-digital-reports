@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  actionValue, addDays, dailyInsightsUrl, isTokenError, MESSAGES_ACTION, parseDailyInsight, periodRanges,
+  actionValue, addDays, dailyInsightsUrl, deliveryStatus, isTokenError, MESSAGES_ACTION, parseDailyInsight, periodRanges,
   periodReachUrl, sameAdAccount, todayIn, hmacSha256Hex,
 } from "../supabase/functions/_shared/meta.ts";
 
@@ -58,4 +58,23 @@ test("token errors are recognised", () => {
 test("time zone today and HMAC proof", async () => {
   assert.equal(todayIn("Asia/Dhaka", new Date("2026-12-16T19:30:00Z")), "2026-12-17");
   assert.equal(await hmacSha256Hex("key", "The quick brown fox jumps over the lazy dog"), "f7bc83f430538424b13298e6aa6fb143ef4d59a14946175997479dbc2d1a3cd8");
+});
+
+test("delivery status matches Ads Manager's Delivery column", () => {
+  const now = Date.parse("2026-12-17T06:00:00Z");
+  const past = "2026-12-10T00:00:00+0600", future = "2027-01-10T00:00:00+0600";
+  const ads = (...s: string[]) => ({ data: s.map((effective_status) => ({ effective_status })) });
+  const sets = (...e: (string | undefined)[]) => ({ data: e.map((end_time) => ({ effective_status: "ACTIVE", end_time })) });
+  assert.equal(deliveryStatus({ effective_status: "ACTIVE", adsets: sets(future), ads: ads("ACTIVE", "PAUSED") }, now), "ACTIVE");
+  assert.equal(deliveryStatus({ effective_status: "ACTIVE", ads: ads("PENDING_REVIEW") }, now), "IN_REVIEW");
+  assert.equal(deliveryStatus({ effective_status: "ACTIVE", ads: ads("IN_PROCESS", "PAUSED") }, now), "PROCESSING");
+  assert.equal(deliveryStatus({ effective_status: "IN_PROCESS" }, now), "PROCESSING");
+  assert.equal(deliveryStatus({ effective_status: "ACTIVE", ads: ads("DISAPPROVED") }, now), "REJECTED");
+  assert.equal(deliveryStatus({ effective_status: "ACTIVE", ads: ads("WITH_ISSUES") }, now), "ERROR");
+  assert.equal(deliveryStatus({ effective_status: "ACTIVE", stop_time: past, ads: ads("ACTIVE") }, now), "COMPLETED");
+  assert.equal(deliveryStatus({ effective_status: "ACTIVE", adsets: sets(past, past), ads: ads("ACTIVE") }, now), "COMPLETED");
+  assert.equal(deliveryStatus({ effective_status: "ACTIVE", adsets: sets(past, undefined), ads: ads("ACTIVE") }, now), "ACTIVE");
+  assert.equal(deliveryStatus({ effective_status: "PAUSED" }, now), "OFF");
+  assert.equal(deliveryStatus({ effective_status: "ACTIVE", ads: ads("PAUSED", "ADSET_PAUSED") }, now), "OFF");
+  assert.equal(deliveryStatus({ effective_status: "ACTIVE", ads: ads("ACTIVE", "PENDING_REVIEW") }, now), "ACTIVE");
 });

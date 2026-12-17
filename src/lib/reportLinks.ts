@@ -195,7 +195,7 @@ export async function getClientReport(token: string): Promise<ClientReport | nul
   if (!data || typeof data !== "object") return null;
   const d = data as {
     client_name: string;
-    campaign: { name: string; meta_campaign_id: string; status: string; effective_status: string; lifetime_reach: number; last_synced_at: string | null };
+    campaign: { name: string; meta_campaign_id: string; status: string; effective_status: string; delivery_status?: string; lifetime_reach: number; last_synced_at: string | null };
     daily: { date: string; spend_usd: number; impressions: number; reach: number; clicks: number; link_clicks: number; messages: number; engagement: number }[];
     period_reach: Record<string, { reach: number }>;
   };
@@ -203,7 +203,8 @@ export async function getClientReport(token: string): Promise<ClientReport | nul
   for (const k of ["today", "last_7d", "last_30d", "lifetime"] as const) {
     if (d.period_reach?.[k]) periodReach[k] = num(d.period_reach[k].reach);
   }
-  const status = d.campaign.effective_status && d.campaign.effective_status !== "UNKNOWN" ? d.campaign.effective_status : d.campaign.status;
+  const known = (v?: string) => (v && v !== "UNKNOWN" ? v : null);
+  const status = known(d.campaign.delivery_status) ?? known(d.campaign.effective_status) ?? d.campaign.status;
   return {
     clientName: d.client_name,
     campaign: {
