@@ -7,7 +7,9 @@ import { adminFromRequest, db, graphList, json, MetaError, GRAPH } from "../_sha
 import { isTokenError } from "../_shared/meta.ts";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const ORDER: Record<string, number> = { ACTIVE: 0, IN_PROCESS: 1, WITH_ISSUES: 1, PAUSED: 2, CAMPAIGN_PAUSED: 2 };
+// Only campaigns that are running or about to run are offered.
+const LIVE = ["ACTIVE", "PENDING_REVIEW", "IN_PROCESS", "PREAPPROVED", "WITH_ISSUES"];
+const ORDER: Record<string, number> = { ACTIVE: 0, PENDING_REVIEW: 1, IN_PROCESS: 2, PREAPPROVED: 2, WITH_ISSUES: 3 };
 
 Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ error: "Not found" }, 404);
@@ -35,9 +37,9 @@ Deno.serve(async (req) => {
       `${GRAPH}/${acct.meta_ad_account_id}/campaigns?fields=id,name,effective_status,objective&limit=200`,
       conn.token as string, 10);
     const campaigns = rows
-      .filter((r) => /^[0-9]{6,25}$/.test(r.id) && r.effective_status !== "DELETED")
+      .filter((r) => /^[0-9]{6,25}$/.test(r.id) && LIVE.includes(r.effective_status ?? ""))
       .map((r) => ({ id: r.id, name: (r.name ?? "").slice(0, 300), status: r.effective_status ?? "UNKNOWN" }))
-      .sort((a, b) => (ORDER[a.status] ?? 3) - (ORDER[b.status] ?? 3) || a.name.localeCompare(b.name));
+      .sort((a, b) => (ORDER[a.status] ?? 4) - (ORDER[b.status] ?? 4) || a.name.localeCompare(b.name));
     return json({ campaigns });
   } catch (e) {
     if (e instanceof MetaError && isTokenError(e.meta)) {

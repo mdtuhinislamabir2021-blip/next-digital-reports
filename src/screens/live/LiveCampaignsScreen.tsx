@@ -1,11 +1,11 @@
 "use client";
 
 import { Pencil, Plus } from "lucide-react";
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { addAdAccount, saveCampaign } from "@/lib/actions/admin";
 import { listMetaCampaigns, type MetaCampaignOption } from "@/lib/actions/meta";
 import { AdminShell } from "@/components/layout/AdminShell";
-import { Button, Card, Field, inputCls, Modal, PageHeader, StatusBadge, Table, Toast, useToast } from "@/components/ui";
+import { Button, Card, cn, Field, inputCls, Modal, PageHeader, StatusBadge, Table, Toast, useToast } from "@/components/ui";
 import type { AdAccountRow, CampaignRow, ClientRow } from "@/lib/data/admin";
 import { fmt } from "@/lib/metrics";
 
@@ -129,7 +129,7 @@ export function LiveCampaignsScreen({
               </Field>
             </>
           ) : (
-            <CampaignPicker adAccounts={adAccounts} />
+            <CampaignPicker adAccounts={adAccounts} existing={campaigns.map((c) => c.metaCampaignId)} />
           )}
           {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
           <div className="flex justify-end gap-2 pt-2">
@@ -178,15 +178,30 @@ export function LiveCampaignsScreen({
 
 const accountLabel = (a: AdAccountRow) => (a.name ? `${a.name} (${a.metaAdAccountId})` : a.metaAdAccountId);
 
+const STATUS_LABEL: Record<string, string> = {
+  ACTIVE: "Active", PENDING_REVIEW: "In review", IN_PROCESS: "Processing", PREAPPROVED: "Processing", WITH_ISSUES: "With issues",
+};
+const STATUS_CLS: Record<string, string> = {
+  ACTIVE: "bg-emerald-500/10 text-emerald-400 ring-emerald-500/20",
+  PENDING_REVIEW: "bg-sky-500/10 text-sky-300 ring-sky-500/20",
+  IN_PROCESS: "bg-sky-500/10 text-sky-300 ring-sky-500/20",
+  PREAPPROVED: "bg-sky-500/10 text-sky-300 ring-sky-500/20",
+  WITH_ISSUES: "bg-amber-500/10 text-amber-300 ring-amber-500/20",
+};
+
 /**
- * New campaign: pick the ad account, then pick the campaign from the list
- * Meta returns for that account. Typing an ID by hand stays possible.
+ * New campaign: pick the ad account, and its running campaigns (active, in
+ * review, processing) load from Meta. Click one to choose it. Typing an ID by
+ * hand stays possible.
  */
-function CampaignPicker({ adAccounts }: { adAccounts: AdAccountRow[] }) {
-  const [account, setAccount] = useState(adAccounts[0]?.id ?? "");
+function CampaignPicker({ adAccounts, existing }: { adAccounts: AdAccountRow[]; existing: string[] }) {
+  const sorted = [...adAccounts].sort((a, b) => Number(b.status === "active") - Number(a.status === "active"));
+  const [account, setAccount] = useState(sorted[0]?.id ?? "");
   const [list, setList] = useState<{ account: string; items: MetaCampaignOption[] | null; error: string | null } | null>(null);
   const [manual, setManual] = useState(false);
   const [picked, setPicked] = useState("");
+  const existingRef = useRef(existing);
+  useEffect(() => { existingRef.current = existing; }, [existing]);
 
   // Load the list once per ad account (switching to manual entry and back keeps it).
   useEffect(() => {
@@ -195,21 +210,21 @@ function CampaignPicker({ adAccounts }: { adAccounts: AdAccountRow[] }) {
     listMetaCampaigns(account).then((r) => {
       if (!alive) return;
       setList({ account, items: r.ok ? r.campaigns : null, error: r.ok ? null : r.error });
-      setPicked(r.ok && r.campaigns[0] ? r.campaigns[0].id : "");
+      setPicked(r.ok ? (r.campaigns.find((c) => !existingRef.current.includes(c.id))?.id ?? "") : "");
     });
     return () => { alive = false; };
   }, [account]);
 
   const current = list?.account === account ? list : null;
-  const loading = !manual && !current;
+  const loading = !current;
   const items = current?.items ?? null;
   const pickedName = items?.find((c) => c.id === picked)?.name ?? "";
 
   return (
     <>
       <Field label="Ad account">
-        <select name="adAccount" className={inputCls} required value={account} onChange={(e) => setAccount(e.target.value)}>
-          {adAccounts.map((a) => <option key={a.id} value={a.id}>{accountLabel(a)}</option>)}
+        <select name="adAccount" className={inputCls} required value={account} onChange={(e) => { setAccount(e.target.value); setPicked(""); }}>
+          {sorted.map((a) => <option key={a.id} value={a.id}>{accountLabel(a)}{a.status === "active" ? "" : " — disabled in Meta"}</option>)}
         </select>
       </Field>
       {manual ? (
@@ -222,19 +237,51 @@ function CampaignPicker({ adAccounts }: { adAccounts: AdAccountRow[] }) {
           </Field>
         </>
       ) : (
-        <Field label="Campaign" hint={current?.error ?? (items && items.length === 0 ? "This ad account has no campaigns." : "Loaded live from Meta. Active campaigns are listed first.")}>
+        <div>
+          <div className="mb-1.5 text-sm font-medium text-zinc-200">Running campaigns</div>
           {loading ? (
-            <div className={inputCls + " flex items-center text-zinc-500"}>Loading campaigns from Meta…</div>
+            <p className="rounded-lg border border-white/10 px-3 py-4 text-sm text-zinc-500">Loading campaigns from Meta…</p>
+          ) : current?.error ? (
+            <p role="alert" className="rounded-lg border border-red-500/20 px-3 py-4 text-sm text-red-400">{current.error}</p>
+          ) : !items || items.length === 0 ? (
+            <p className="rounded-lg border border-white/10 px-3 py-4 text-sm text-zinc-400">No active, in-review or processing campaigns in this ad account.</p>
           ) : (
-            <select name="metaId" className={inputCls} required value={picked} onChange={(e) => setPicked(e.target.value)} disabled={!items || items.length === 0}>
-              {(items ?? []).map((c) => <option key={c.id} value={c.id}>{c.name || "(no name)"} · {c.status.toLowerCase().replace(/_/g, " ")} · {c.id}</option>)}
-            </select>
+            <div role="radiogroup" aria-label="Running campaigns" className="max-h-64 space-y-1.5 overflow-y-auto pr-1">
+              {items.map((c) => {
+                const added = existing.includes(c.id);
+                const on = picked === c.id;
+                return (
+                  <button
+                    key={c.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={on}
+                    disabled={added}
+                    onClick={() => setPicked(c.id)}
+                    className={cn(
+                      "flex w-full items-center justify-between gap-3 rounded-lg border px-3 py-2.5 text-left transition",
+                      on ? "border-brand bg-brand/10" : "border-white/10 hover:border-white/25 hover:bg-white/[.03]",
+                      added && "cursor-not-allowed opacity-50 hover:border-white/10 hover:bg-transparent",
+                    )}
+                  >
+                    <span className="min-w-0">
+                      <span className="block truncate text-sm font-medium text-white">{c.name || "(no name)"}</span>
+                      <span className="block font-mono text-xs text-zinc-500">{c.id}{added ? " · already added" : ""}</span>
+                    </span>
+                    <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold ring-1 ring-inset", STATUS_CLS[c.status] ?? STATUS_CLS.WITH_ISSUES)}>
+                      {STATUS_LABEL[c.status] ?? c.status}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           )}
+          <input type="hidden" name="metaId" value={picked} />
           <input type="hidden" name="name" value={pickedName} />
-        </Field>
+        </div>
       )}
       <button type="button" className="text-xs font-medium text-zinc-400 underline hover:text-white" onClick={() => setManual((m) => !m)}>
-        {manual ? "Pick from the Meta list instead" : "Type a campaign ID by hand instead"}
+        {manual ? "Pick from the running campaigns instead" : "Type a campaign ID by hand instead"}
       </button>
     </>
   );
