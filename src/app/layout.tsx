@@ -1,18 +1,20 @@
 import type { Metadata } from "next";
-import { Manrope } from "next/font/google";
+import { Hind_Siliguri, Manrope } from "next/font/google";
 import { NavProvider } from "@/lib/nav/NavContext";
 import "./globals.css";
 
 const manrope = Manrope({ variable: "--font-manrope", subsets: ["latin"] });
+// Bangla text. Manrope has no Bangla letters, so the browser falls back to this one.
+const hind = Hind_Siliguri({ variable: "--font-bangla", subsets: ["bengali", "latin"], weight: ["400", "500", "600", "700"] });
 
 export const metadata: Metadata = {
   title: "Next Digital Reports",
-  description: "Facebook Ads client reporting by Next Digital",
+  description: "Next Digital-এর Facebook বিজ্ঞাপনের ক্লায়েন্ট রিপোর্ট",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${manrope.variable} h-full antialiased`}>
+    <html lang="bn" className={`${manrope.variable} ${hind.variable} h-full antialiased`}>
       <body className="min-h-full font-sans">
         <NavProvider mode="app">{children}</NavProvider>
       </body>

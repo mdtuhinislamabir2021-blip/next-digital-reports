@@ -13,8 +13,8 @@ type SignInState = { error: string | null; email?: string };
 type SignInAction = (prev: SignInState, form: FormData) => Promise<SignInState>;
 
 const NOTICES: Record<string, string> = {
-  not_admin: "Please sign in with an admin account.",
-  config: "Sign-in is not set up yet. Supabase keys are missing on the server.",
+  not_admin: "অ্যাডমিন অ্যাকাউন্ট দিয়ে লগইন করুন।",
+  config: "লগইন এখনো চালু হয়নি। সার্ভারে Supabase-এর কী নেই।",
 };
 
 /**
@@ -37,20 +37,20 @@ function RealLogin({ action, notice, next }: { action: SignInAction; notice?: st
         <LoginHeading />
         <input type="hidden" name="next" value={next ?? "/admin"} />
         <div className="mt-8 space-y-4">
-          <Field label="Email">
+          <Field label="ইমেইল">
             <input key={state.email ?? ""} className={inputCls} name="email" type="email" autoComplete="username" required maxLength={254} defaultValue={state.email} />
           </Field>
-          <Field label="Password">
+          <Field label="পাসওয়ার্ড">
             <input className={inputCls} name="password" type="password" autoComplete="current-password" required maxLength={200} />
           </Field>
         </div>
         {message && <p role="alert" className="mt-4 text-sm text-red-400">{message}</p>}
         <Button type="submit" className="mt-6 h-11 w-full" disabled={pending}>
-          {pending ? "Signing in…" : "Sign in"}
+          {pending ? "লগইন হচ্ছে…" : "লগইন"}
         </Button>
         <p className="mt-4 text-center text-sm">
           <Link href="/login/forgot" className="text-zinc-400 underline-offset-4 hover:text-white hover:underline">
-            Forgot password?
+            পাসওয়ার্ড ভুলে গেছেন?
           </Link>
         </p>
       </form>
@@ -71,19 +71,19 @@ export function ForgotPasswordScreen({ action, linkError }: { action: ResetActio
           <div className="mb-2 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-brand/10 text-brand">
             <MailCheck className="h-5 w-5" />
           </div>
-          <h1 className="mt-3 text-2xl font-bold text-white">Check your email</h1>
+          <h1 className="mt-3 text-2xl font-bold text-white">আপনার ইমেইল দেখুন</h1>
           <p className="mt-2 text-sm text-zinc-400">
-            If that email belongs to an admin, a reset link is on its way. Open it on this same device and browser.
-            It can take a minute, and may land in Spam.
+            এই ইমেইলটি অ্যাডমিনের হলে একটি রিসেট লিংক পাঠানো হয়েছে। এই একই ডিভাইস আর ব্রাউজারে লিংকটি খুলুন।
+            আসতে এক মিনিট লাগতে পারে, Spam ফোল্ডারেও দেখুন।
           </p>
           <p className="mt-6 text-center text-sm">
-            <Link href="/login" className="text-zinc-400 hover:text-white hover:underline">Back to sign in</Link>
+            <Link href="/login" className="text-zinc-400 hover:text-white hover:underline">লগইনে ফিরে যান</Link>
           </p>
         </div>
       </LoginLayout>
     );
   }
-  const message = state.error ?? (linkError ? "That reset link is invalid or has expired. Ask for a new one below." : undefined);
+  const message = state.error ?? (linkError ? "রিসেট লিংকটি ভুল বা মেয়াদ শেষ। নিচে নতুন লিংক চান।" : undefined);
   return (
     <LoginLayout>
       <form className="w-full max-w-sm" action={formAction}>
@@ -91,19 +91,19 @@ export function ForgotPasswordScreen({ action, linkError }: { action: ResetActio
         <div className="mb-2 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-brand/10 text-brand">
           <KeyRound className="h-5 w-5" />
         </div>
-        <h1 className="mt-3 text-2xl font-bold text-white">Reset your password</h1>
-        <p className="mt-1 text-sm text-zinc-400">We&apos;ll email you a link to choose a new password.</p>
+        <h1 className="mt-3 text-2xl font-bold text-white">পাসওয়ার্ড রিসেট করুন</h1>
+        <p className="mt-1 text-sm text-zinc-400">নতুন পাসওয়ার্ড দেওয়ার জন্য আমরা আপনাকে একটি লিংক ইমেইল করব।</p>
         <div className="mt-8">
-          <Field label="Email">
+          <Field label="ইমেইল">
             <input className={inputCls} name="email" type="email" autoComplete="username" required maxLength={254} />
           </Field>
         </div>
         {message && <p role="alert" className="mt-4 text-sm text-red-400">{message}</p>}
         <Button type="submit" className="mt-6 h-11 w-full" disabled={pending}>
-          {pending ? "Sending…" : "Send reset link"}
+          {pending ? "পাঠানো হচ্ছে…" : "রিসেট লিংক পাঠান"}
         </Button>
         <p className="mt-4 text-center text-sm">
-          <Link href="/login" className="text-zinc-400 hover:text-white hover:underline">Back to sign in</Link>
+          <Link href="/login" className="text-zinc-400 hover:text-white hover:underline">লগইনে ফিরে যান</Link>
         </p>
       </form>
     </LoginLayout>
@@ -122,19 +122,19 @@ export function NewPasswordScreen({ action }: { action: NewPasswordAction }) {
         <div className="mb-2 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-brand/10 text-brand">
           <KeyRound className="h-5 w-5" />
         </div>
-        <h1 className="mt-3 text-2xl font-bold text-white">Choose a new password</h1>
-        <p className="mt-1 text-sm text-zinc-400">At least 10 characters. Write it down somewhere safe.</p>
+        <h1 className="mt-3 text-2xl font-bold text-white">নতুন পাসওয়ার্ড দিন</h1>
+        <p className="mt-1 text-sm text-zinc-400">কমপক্ষে ১০ অক্ষর। কোথাও নিরাপদে লিখে রাখুন।</p>
         <div className="mt-8 space-y-4">
-          <Field label="New password">
+          <Field label="নতুন পাসওয়ার্ড">
             <input className={inputCls} name="password" type="password" autoComplete="new-password" required minLength={10} maxLength={200} />
           </Field>
-          <Field label="Type it again">
+          <Field label="আবার লিখুন">
             <input className={inputCls} name="confirm" type="password" autoComplete="new-password" required minLength={10} maxLength={200} />
           </Field>
         </div>
         {state.error && <p role="alert" className="mt-4 text-sm text-red-400">{state.error}</p>}
         <Button type="submit" className="mt-6 h-11 w-full" disabled={pending}>
-          {pending ? "Saving…" : "Save and sign in"}
+          {pending ? "সেভ হচ্ছে…" : "সেভ করে লগইন করুন"}
         </Button>
       </form>
     </LoginLayout>
@@ -148,8 +148,8 @@ function LoginHeading() {
       <div className="mb-2 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-brand/10 text-brand">
         <Lock className="h-5 w-5" />
       </div>
-      <h1 className="mt-3 text-2xl font-bold text-white">Admin sign in</h1>
-      <p className="mt-1 text-sm text-zinc-400">Only invited Next Digital admins can sign in.</p>
+      <h1 className="mt-3 text-2xl font-bold text-white">অ্যাডমিন লগইন</h1>
+      <p className="mt-1 text-sm text-zinc-400">শুধু Next Digital-এর অ্যাডমিনরা লগইন করতে পারবেন।</p>
     </>
   );
 }
@@ -166,11 +166,11 @@ function LoginLayout({ banner, children }: { banner?: boolean; children: React.R
             <Logo />
             <div>
               <h2 className="max-w-md text-[44px] font-extrabold leading-[1.05] tracking-tight text-white">
-                Every client&apos;s Facebook results, <span className="text-brand">one secure link</span> away.
+                প্রতিটি ক্লায়েন্টের Facebook ফলাফল, <span className="text-brand">একটি নিরাপদ লিংকে</span>।
               </h2>
               <p className="mt-5 max-w-md text-zinc-400">
-                Connect your Meta ad account once. Next Digital keeps campaign insights in sync and gives each
-                client a private report for their campaign only.
+                একবার Meta অ্যাড অ্যাকাউন্ট যুক্ত করুন। Next Digital ক্যাম্পেইনের তথ্য নিয়মিত আপডেট রাখে আর প্রতিটি
+                ক্লায়েন্টকে শুধু তার নিজের ক্যাম্পেইনের একটি আলাদা রিপোর্ট দেয়।
               </p>
               <ul className="mt-8 max-w-md space-y-3">
                 {BRAND.messages.slice(0, 2).map((m) => (
@@ -205,18 +205,18 @@ function PrototypeLogin() {
       >
         <LoginHeading />
         <div className="mt-8 space-y-4">
-          <Field label="Email">
+          <Field label="ইমেইল">
             <input className={inputCls} type="email" defaultValue="admin@nextdigital.example" required />
           </Field>
-          <Field label="Password">
+          <Field label="পাসওয়ার্ড">
             <input className={inputCls} type="password" defaultValue="prototype" required />
           </Field>
         </div>
         <Button type="submit" className="mt-6 h-11 w-full" disabled={loading}>
-          {loading ? "Signing in…" : "Sign in"}
+          {loading ? "লগইন হচ্ছে…" : "লগইন"}
         </Button>
         <p className="mt-4 text-center text-xs text-zinc-500">
-          Prototype: any email and password work. Real sign-in uses Supabase Auth.
+          নমুনা: যেকোনো ইমেইল আর পাসওয়ার্ড চলবে। আসল লগইন Supabase Auth দিয়ে হয়।
         </p>
       </form>
     </LoginLayout>

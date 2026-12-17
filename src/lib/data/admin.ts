@@ -147,7 +147,7 @@ export async function listCampaigns(): Promise<CampaignRow[]> {
       clientId: c.client_id as string,
       clientName: client?.name ?? "",
       adAccountId: c.ad_account_id as string,
-      adAccountLabel: acc ? `${acc.name || "Ad account"} (${acc.meta_ad_account_id})` : "",
+      adAccountLabel: acc ? `${acc.name || "অ্যাড অ্যাকাউন্ট"} (${acc.meta_ad_account_id})` : "",
     };
   });
 }

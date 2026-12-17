@@ -32,9 +32,9 @@ export function ReportGateScreen({ token, clientName }: { token: string; clientN
         return;
       }
       const body = (await res.json().catch(() => ({}))) as { error?: string };
-      setError(body.error ?? "Something went wrong. Please try again.");
+      setError(body.error ?? "কিছু একটা সমস্যা হয়েছে। আবার চেষ্টা করুন।");
     } catch {
-      setError("Network error. Please check your connection and try again.");
+      setError("ইন্টারনেট সংযোগে সমস্যা। সংযোগ দেখে আবার চেষ্টা করুন।");
     }
     setPending(false);
   }
@@ -43,25 +43,25 @@ export function ReportGateScreen({ token, clientName }: { token: string; clientN
     <ClientShell banner={false}>
       <div className="mx-auto grid max-w-5xl items-center gap-10 py-6 lg:grid-cols-2 lg:py-16">
         <div>
-          <p className="text-sm font-semibold text-brand">Campaign performance report</p>
+          <p className="text-sm font-semibold text-brand">ক্যাম্পেইনের ফলাফলের রিপোর্ট</p>
           <h1 className="mt-3 text-[34px] font-extrabold leading-[1.05] tracking-tight sm:text-[44px]">
-            Welcome, {clientName}.
+            স্বাগতম, {clientName}।
           </h1>
           <p className="mt-4 max-w-md text-zinc-400">
-            Enter the Facebook Campaign ID your Next Digital manager shared with you to view your results.
-            No Facebook login needed.
+            আপনার ফলাফল দেখতে Next Digital থেকে পাঠানো Facebook ক্যাম্পেইন আইডিটি নিচে লিখুন।
+            Facebook-এ লগইন করার দরকার নেই।
           </p>
           <div className="mt-6 flex items-center gap-2 text-sm text-zinc-500">
-            <ShieldCheck className="h-4 w-4 text-emerald-400" /> Private link. You can only see your own campaign.
+            <ShieldCheck className="h-4 w-4 text-emerald-400" /> এটি আপনার নিজস্ব লিংক। এখানে শুধু আপনার ক্যাম্পেইন দেখা যাবে।
           </div>
         </div>
         <form className="rounded-2xl border border-white/[.07] bg-ink-800 p-6 sm:p-8" onSubmit={submit}>
-          <Field label="Campaign ID">
+          <Field label="ক্যাম্পেইন আইডি">
             <input
               className={inputCls + " h-12 font-mono text-base"}
               inputMode="numeric"
               autoComplete="off"
-              placeholder="e.g. 120210000000000"
+              placeholder="যেমন 120210000000000"
               value={value}
               maxLength={40}
               onChange={(e) => { setValue(e.target.value); setError(null); }}
@@ -70,7 +70,7 @@ export function ReportGateScreen({ token, clientName }: { token: string; clientN
           </Field>
           {error && <p role="alert" className="mt-3 text-sm text-red-400">{error}</p>}
           <Button type="submit" className="mt-5 h-12 w-full text-base" disabled={pending}>
-            {pending ? "Checking…" : <>View my report <ArrowRight className="h-4 w-4" /></>}
+            {pending ? "যাচাই হচ্ছে…" : <>আমার রিপোর্ট দেখুন <ArrowRight className="h-4 w-4" /></>}
           </Button>
         </form>
       </div>
@@ -83,9 +83,9 @@ export function ReportInactiveScreen() {
     <ClientShell banner={false}>
       <div className="mx-auto max-w-md py-16 text-center">
         <AlertTriangle className="mx-auto h-10 w-10 text-brand" />
-        <h1 className="mt-4 text-2xl font-bold">This report link is not active</h1>
-        <p className="mt-2 text-zinc-400">It may have expired or been revoked. Please contact your Next Digital account manager.</p>
-        <ContactButtons className="mt-6 justify-center" context="my report link" />
+        <h1 className="mt-4 text-2xl font-bold">এই রিপোর্ট লিংকটি এখন চালু নেই</h1>
+        <p className="mt-2 text-zinc-400">লিংকটির মেয়াদ শেষ হয়েছে বা বাতিল করা হয়েছে। অনুগ্রহ করে Next Digital-এর সাথে যোগাযোগ করুন।</p>
+        <ContactButtons className="mt-6 justify-center" context="আমার রিপোর্ট লিংক" />
       </div>
     </ClientShell>
   );

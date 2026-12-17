@@ -3,7 +3,7 @@ import { LiveCampaignsScreen } from "@/screens/live/LiveCampaignsScreen";
 import { adminPage } from "../adminPage";
 
 export default adminPage({
-  title: "Campaigns",
+  title: "ক্যাম্পেইন",
   prototype: async () => { const { CampaignsScreen } = await import("@/screens/admin/CampaignsScreen"); return <CampaignsScreen />; },
   live: async (email) => {
     const [campaigns, clients, adAccounts] = await Promise.all([listCampaigns(), listClients(), listAdAccounts()]);

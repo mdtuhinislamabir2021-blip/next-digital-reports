@@ -3,7 +3,7 @@ import { LiveMetaScreen } from "@/screens/live/LivePendingScreen";
 import { adminPage } from "../adminPage";
 
 export default adminPage({
-  title: "Meta connection",
+  title: "Meta সংযোগ",
   prototype: async () => { const { MetaScreen } = await import("@/screens/admin/MetaScreen"); return <MetaScreen />; },
   live: async (email) => {
     const [status, adAccounts] = await Promise.all([getMetaStatus(), listAdAccounts()]);

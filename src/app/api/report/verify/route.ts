@@ -16,7 +16,7 @@ export async function POST(request: NextRequest) {
   try {
     body = await request.json();
   } catch {
-    return NextResponse.json({ ok: false, error: "Bad request" }, { status: 400, headers: noStore });
+    return NextResponse.json({ ok: false, error: "ভুল অনুরোধ" }, { status: 400, headers: noStore });
   }
   const token = typeof body.token === "string" ? body.token : "";
   // Vercel sets x-forwarded-for; its first entry is the visitor's IP.
@@ -26,12 +26,12 @@ export async function POST(request: NextRequest) {
   if (result.ok) return NextResponse.json({ ok: true }, { headers: noStore });
   if (result.reason === "rate_limited") {
     return NextResponse.json(
-      { ok: false, error: "Too many attempts. Please try again in 15 minutes." },
+      { ok: false, error: "অনেকবার চেষ্টা করা হয়েছে। ১৫ মিনিট পরে আবার চেষ্টা করুন।" },
       { status: 429, headers: noStore },
     );
   }
   return NextResponse.json(
-    { ok: false, error: "That campaign ID doesn't match this report link, or the link is no longer active." },
+    { ok: false, error: "ক্যাম্পেইন আইডিটি এই লিংকের সাথে মেলেনি, অথবা লিংকটি আর চালু নেই। আইডিটি আবার দেখে লিখুন।" },
     { status: 401, headers: noStore },
   );
 }

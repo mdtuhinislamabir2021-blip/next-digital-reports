@@ -37,35 +37,35 @@ export function LiveCampaignsScreen({
   return (
     <AdminShell active="campaigns" adminEmail={adminEmail}>
       <PageHeader
-        title="Campaigns"
-        subtitle="Campaigns you show to clients. Names and results update from Meta every hour."
-        action={<Button onClick={() => setOpen(true)} disabled={!canAdd}><Plus className="h-4 w-4" /> Add campaign</Button>}
+        title="ক্যাম্পেইন"
+        subtitle="যে ক্যাম্পেইনগুলো ক্লায়েন্টদের দেখানো হয়। নাম আর ফলাফল প্রতি ঘণ্টায় Meta থেকে আপডেট হয়।"
+        action={<Button onClick={() => setOpen(true)} disabled={!canAdd}><Plus className="h-4 w-4" /> নতুন ক্যাম্পেইন</Button>}
       />
 
       {!canAdd && (
         <div className="mb-4 rounded-xl border border-amber-500/20 bg-amber-500/10 p-4 text-sm text-amber-200">
-          Connect Facebook on the Meta connection page first, so your ad accounts appear here.
+          আগে Meta সংযোগ পেজে Facebook সংযোগ করুন, তাহলে আপনার অ্যাড অ্যাকাউন্টগুলো এখানে দেখা যাবে।
         </div>
       )}
 
       <Card>
         {campaigns.length === 0 ? (
-          <p className="py-10 text-center text-sm text-zinc-500">No campaigns yet. Click “Add campaign” to pick one from Meta.</p>
+          <p className="py-10 text-center text-sm text-zinc-500">এখনো কোনো ক্যাম্পেইন নেই। Meta থেকে বেছে নিতে “নতুন ক্যাম্পেইন” চাপুন।</p>
         ) : (
-          <Table head={["Campaign", "Meta campaign ID", "Ad account", "Client", "Status", "Last synced", ""]}>
+          <Table head={["ক্যাম্পেইন", "ক্যাম্পেইন আইডি", "অ্যাড অ্যাকাউন্ট", "ক্লায়েন্ট", "অবস্থা", "শেষ আপডেট", ""]}>
             {campaigns.map((c) => (
               <tr key={c.id}>
-                <td className="font-medium text-white">{c.name || <span className="text-zinc-500">Name comes from Meta sync</span>}</td>
+                <td className="font-medium text-white">{c.name || <span className="text-zinc-500">নাম Meta থেকে আসবে</span>}</td>
                 <td className="font-mono text-xs text-zinc-300">{c.metaCampaignId}</td>
                 <td className="text-xs text-zinc-400">{c.adAccountLabel}</td>
                 <td className="text-zinc-300">{c.clientName}</td>
-                <td>{c.effectiveStatus === "UNKNOWN" ? <span className="text-xs text-zinc-500">Not synced</span> : <StatusBadge status={c.effectiveStatus} />}</td>
+                <td>{c.effectiveStatus === "UNKNOWN" ? <span className="text-xs text-zinc-500">এখনো সিঙ্ক হয়নি</span> : <StatusBadge status={c.effectiveStatus} />}</td>
                 <td className="text-zinc-400">
-                  {c.lastSyncedAt ? fmt.dateTime(c.lastSyncedAt) : "Never"}
+                  {c.lastSyncedAt ? fmt.dateTime(c.lastSyncedAt) : "কখনো না"}
                   {c.lastSyncError && <span className="mt-1 block max-w-xs text-xs text-red-400" title={c.lastSyncError}>{friendlySyncError(c.lastSyncError)}</span>}
                 </td>
                 <td>
-                  <Button variant="ghost" className="h-9 px-2.5" onClick={() => { setEditing(c); setOpen(true); }} aria-label="Edit campaign">
+                  <Button variant="ghost" className="h-9 px-2.5" onClick={() => { setEditing(c); setOpen(true); }} aria-label="ক্যাম্পেইন এডিট করুন">
                     <Pencil className="h-4 w-4" />
                   </Button>
                 </td>
@@ -77,16 +77,16 @@ export function LiveCampaignsScreen({
 
       <div className="mt-8 mb-3 flex items-end justify-between gap-4">
         <div>
-          <h2 className="text-lg font-bold text-white">Ad accounts</h2>
-          <p className="text-sm text-zinc-400">The Meta ad accounts your campaigns run in.</p>
+          <h2 className="text-lg font-bold text-white">অ্যাড অ্যাকাউন্ট</h2>
+          <p className="text-sm text-zinc-400">যে Meta অ্যাড অ্যাকাউন্টে আপনার ক্যাম্পেইনগুলো চলে।</p>
         </div>
-        <Button variant="secondary" onClick={() => setAccOpen(true)}><Plus className="h-4 w-4" /> Add ad account</Button>
+        <Button variant="secondary" onClick={() => setAccOpen(true)}><Plus className="h-4 w-4" /> নতুন অ্যাড অ্যাকাউন্ট</Button>
       </div>
       <Card>
         {adAccounts.length === 0 ? (
-          <p className="py-8 text-center text-sm text-zinc-500">No ad accounts yet.</p>
+          <p className="py-8 text-center text-sm text-zinc-500">এখনো কোনো অ্যাড অ্যাকাউন্ট নেই।</p>
         ) : (
-          <Table head={["Name", "Ad account ID", "Status", "Currency", "Campaigns"]}>
+          <Table head={["নাম", "অ্যাড অ্যাকাউন্ট আইডি", "অবস্থা", "মুদ্রা", "ক্যাম্পেইন"]}>
             {sortedAccounts.map((a) => (
               <tr key={a.id}>
                 <td className="text-white">{a.name || "—"}</td>
@@ -100,7 +100,7 @@ export function LiveCampaignsScreen({
         )}
       </Card>
 
-      <Modal open={open} onClose={close} title={editing ? "Edit campaign" : "Add campaign"}>
+      <Modal open={open} onClose={close} title={editing ? "ক্যাম্পেইন এডিট করুন" : "নতুন ক্যাম্পেইন যোগ করুন"}>
         <form
           key={editing?.id ?? "new"}
           className="space-y-4"
@@ -119,33 +119,33 @@ export function LiveCampaignsScreen({
               });
               if (!res.ok) return setError(res.error);
               const added = !editing;
-              show(added ? "Campaign added. Loading its results from Facebook…" : "Campaign updated");
+              show(added ? "ক্যাম্পেইন যোগ হয়েছে। Facebook থেকে ফলাফল আনা হচ্ছে…" : "ক্যাম্পেইন আপডেট হয়েছে");
               close();
               // Pull the new campaign's results now instead of waiting for the hourly sync.
               if (added) {
                 void syncMetaNow()
-                  .then((r) => show(r.ok ? "Results loaded from Facebook" : r.error))
-                  .catch(() => show("Results will load with the next hourly sync."));
+                  .then((r) => show(r.ok ? "Facebook থেকে ফলাফল চলে এসেছে" : r.error))
+                  .catch(() => show("পরের ঘণ্টার সিঙ্কে ফলাফল চলে আসবে।"));
               }
             });
           }}
         >
           {editing ? (
             <>
-              <Field label="Client" hint="The client who will see this campaign's report.">
+              <Field label="ক্লায়েন্ট" hint="যে ক্লায়েন্ট এই ক্যাম্পেইনের রিপোর্ট দেখবেন।">
                 <select name="client" className={inputCls} required defaultValue={editing.clientId}>
-                  {clients.map((c) => <option key={c.id} value={c.id}>{c.name}{c.status === "paused" ? " (paused)" : ""}</option>)}
+                  {clients.map((c) => <option key={c.id} value={c.id}>{c.name}{c.status === "paused" ? " (বিরতিতে)" : ""}</option>)}
                 </select>
               </Field>
-              <Field label="Ad account">
+              <Field label="অ্যাড অ্যাকাউন্ট">
                 <select name="adAccount" className={inputCls} required defaultValue={editing.adAccountId}>
                   {adAccounts.map((a) => <option key={a.id} value={a.id}>{accountLabel(a)}</option>)}
                 </select>
               </Field>
-              <Field label="Meta campaign ID" hint="A campaign ID can't be changed. Add a new campaign instead.">
+              <Field label="ক্যাম্পেইন আইডি" hint="ক্যাম্পেইন আইডি বদলানো যায় না। দরকার হলে নতুন ক্যাম্পেইন যোগ করুন।">
                 <input name="metaId" className={inputCls + " font-mono"} disabled defaultValue={editing.metaCampaignId} />
               </Field>
-              <Field label="Campaign name (optional)" hint="Meta sync will replace it with the real name.">
+              <Field label="ক্যাম্পেইনের নাম (ঐচ্ছিক)" hint="সিঙ্কের সময় Meta থেকে আসল নাম বসে যাবে।">
                 <input name="name" className={inputCls} maxLength={200} defaultValue={editing.name} />
               </Field>
             </>
@@ -155,10 +155,10 @@ export function LiveCampaignsScreen({
           {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
           {editing && confirmDelete && (
             <div role="alert" className="rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-200">
-              Remove <b>{editing.name || editing.metaCampaignId}</b> from this site? Its saved results and all its report
-              links will be deleted, so the client can no longer open them. The campaign in Meta is not touched.
+              <b>{editing.name || editing.metaCampaignId}</b> এই সাইট থেকে সরাবেন? এর সেভ করা ফলাফল আর সব রিপোর্ট
+              লিংক মুছে যাবে, ক্লায়েন্ট আর খুলতে পারবেন না। Meta-তে ক্যাম্পেইনটির কিছুই হবে না।
               <div className="mt-3 flex justify-end gap-2">
-                <Button type="button" variant="ghost" onClick={() => setConfirmDelete(false)}>Keep it</Button>
+                <Button type="button" variant="ghost" onClick={() => setConfirmDelete(false)}>না, রাখুন</Button>
                 <Button
                   type="button"
                   variant="danger"
@@ -166,28 +166,28 @@ export function LiveCampaignsScreen({
                   onClick={() => start(async () => {
                     const res = await deleteCampaign(editing.id);
                     if (!res.ok) return setError(res.error);
-                    show("Campaign removed");
+                    show("ক্যাম্পেইন সরানো হয়েছে");
                     close();
                   })}
                 >
-                  {pending ? "Removing…" : "Yes, remove"}
+                  {pending ? "সরানো হচ্ছে…" : "হ্যাঁ, সরান"}
                 </Button>
               </div>
             </div>
           )}
           <div className="sticky -bottom-6 z-10 -mx-6 -mb-6 flex items-center justify-between gap-2 border-t border-white/[.07] bg-ink-800 px-6 py-4">
             {editing && !confirmDelete ? (
-              <Button type="button" variant="danger" onClick={() => setConfirmDelete(true)}><Trash2 className="h-4 w-4" /> Remove</Button>
+              <Button type="button" variant="danger" onClick={() => setConfirmDelete(true)}><Trash2 className="h-4 w-4" /> সরান</Button>
             ) : <span />}
             <div className="flex gap-2">
-              <Button type="button" variant="ghost" onClick={close}>Cancel</Button>
-              <Button type="submit" disabled={pending || confirmDelete}>{pending ? "Saving…" : editing ? "Save changes" : "Add campaign"}</Button>
+              <Button type="button" variant="ghost" onClick={close}>বাতিল</Button>
+              <Button type="submit" disabled={pending || confirmDelete}>{pending ? "সেভ হচ্ছে…" : editing ? "সেভ করুন" : "ক্যাম্পেইন যোগ করুন"}</Button>
             </div>
           </div>
         </form>
       </Modal>
 
-      <Modal open={accOpen} onClose={closeAcc} title="Add Meta ad account">
+      <Modal open={accOpen} onClose={closeAcc} title="নতুন Meta অ্যাড অ্যাকাউন্ট">
         <form
           className="space-y-4"
           onSubmit={(e) => {
@@ -200,22 +200,22 @@ export function LiveCampaignsScreen({
                 currency: String(f.get("currency") ?? "USD"),
               });
               if (!res.ok) return setError(res.error);
-              show("Ad account added");
+              show("অ্যাড অ্যাকাউন্ট যোগ হয়েছে");
               closeAcc();
             });
           }}
         >
-          <Field label="Ad account ID" hint="Ads Manager → top-left account menu, or Business Settings → Ad accounts. Numbers only is fine.">
+          <Field label="অ্যাড অ্যাকাউন্ট আইডি" hint="Ads Manager → উপরে বামে অ্যাকাউন্ট মেনু, অথবা Business Settings → Ad accounts। শুধু সংখ্যা দিলেও চলবে।">
             <input name="accountId" className={inputCls + " font-mono"} placeholder="act_1234567890" required maxLength={40} />
           </Field>
-          <Field label="Name (optional)"><input name="name" className={inputCls} maxLength={120} placeholder="Next Digital — Main" /></Field>
-          <Field label="Currency" hint="Reports show USD, so USD ad accounts are recommended.">
+          <Field label="নাম (ঐচ্ছিক)"><input name="name" className={inputCls} maxLength={120} placeholder="Next Digital — Main" /></Field>
+          <Field label="মুদ্রা" hint="রিপোর্টে USD দেখানো হয়, তাই USD অ্যাড অ্যাকাউন্ট ভালো।">
             <input name="currency" className={inputCls} defaultValue="USD" maxLength={3} required />
           </Field>
           {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
           <div className="flex justify-end gap-2 pt-2">
-            <Button type="button" variant="ghost" onClick={closeAcc}>Cancel</Button>
-            <Button type="submit" disabled={pending}>{pending ? "Saving…" : "Add ad account"}</Button>
+            <Button type="button" variant="ghost" onClick={closeAcc}>বাতিল</Button>
+            <Button type="submit" disabled={pending}>{pending ? "সেভ হচ্ছে…" : "অ্যাড অ্যাকাউন্ট যোগ করুন"}</Button>
           </div>
         </form>
       </Modal>
@@ -227,17 +227,17 @@ export function LiveCampaignsScreen({
 /** Meta's error text is long and technical; show a short hint instead (full text stays in the tooltip). */
 function friendlySyncError(msg: string): string {
   if (/does not exist|missing permissions|Unsupported get request/i.test(msg))
-    return "Meta can't find this campaign ID. Check the ID, or remove it and pick the campaign from the list.";
+    return "Meta এই ক্যাম্পেইন আইডি খুঁজে পাচ্ছে না। আইডিটি দেখুন, অথবা সরিয়ে তালিকা থেকে বেছে নিন।";
   if (/access token|session has expired|OAuthException/i.test(msg))
-    return "The Meta connection needs to be renewed. Open the Meta page and click Connect again.";
-  if (/rate limit|too many calls|request limit/i.test(msg)) return "Meta is busy right now. It will try again next hour.";
+    return "Meta সংযোগ নতুন করতে হবে। Meta সংযোগ পেজে গিয়ে আবার সংযোগ করুন চাপুন।";
+  if (/rate limit|too many calls|request limit/i.test(msg)) return "Meta এখন ব্যস্ত। পরের ঘণ্টায় আবার চেষ্টা করবে।";
   return msg.length > 140 ? msg.slice(0, 140) + "…" : msg;
 }
 
 const accountLabel = (a: AdAccountRow) => (a.name ? `${a.name} (${a.metaAdAccountId})` : a.metaAdAccountId);
 
 const STATUS_LABEL: Record<string, string> = {
-  ACTIVE: "Active", IN_REVIEW: "In review", PROCESSING: "Processing", ERROR: "Error", REJECTED: "Rejected", COMPLETED: "Completed",
+  ACTIVE: "চালু", IN_REVIEW: "রিভিউ চলছে", PROCESSING: "প্রস্তুত হচ্ছে", ERROR: "সমস্যা", REJECTED: "বাতিল (Meta)", COMPLETED: "শেষ হয়েছে",
 };
 const STATUS_CLS: Record<string, string> = {
   ACTIVE: "bg-emerald-500/10 text-emerald-400 ring-emerald-500/20",
@@ -248,13 +248,13 @@ const STATUS_CLS: Record<string, string> = {
   COMPLETED: "bg-zinc-500/10 text-zinc-300 ring-zinc-500/20",
 };
 const FILTERS: { key: string; label: string; match: string[] }[] = [
-  { key: "running", label: "Running", match: ["ACTIVE", "IN_REVIEW", "PROCESSING"] },
-  { key: "ACTIVE", label: "Active", match: ["ACTIVE"] },
-  { key: "IN_REVIEW", label: "In review", match: ["IN_REVIEW"] },
-  { key: "PROCESSING", label: "Processing", match: ["PROCESSING"] },
-  { key: "problem", label: "Rejected / Error", match: ["REJECTED", "ERROR"] },
-  { key: "COMPLETED", label: "Completed", match: ["COMPLETED"] },
-  { key: "all", label: "All", match: [] },
+  { key: "running", label: "চলমান", match: ["ACTIVE", "IN_REVIEW", "PROCESSING"] },
+  { key: "ACTIVE", label: "চালু", match: ["ACTIVE"] },
+  { key: "IN_REVIEW", label: "রিভিউ চলছে", match: ["IN_REVIEW"] },
+  { key: "PROCESSING", label: "প্রস্তুত হচ্ছে", match: ["PROCESSING"] },
+  { key: "problem", label: "বাতিল / সমস্যা", match: ["REJECTED", "ERROR"] },
+  { key: "COMPLETED", label: "শেষ হয়েছে", match: ["COMPLETED"] },
+  { key: "all", label: "সব", match: [] },
 ];
 
 const pageLabel = (c: MetaCampaignOption) => c.pageName ?? null;
@@ -313,25 +313,25 @@ function CampaignPicker({ adAccounts, clients, existing }: { adAccounts: AdAccou
 
   return (
     <>
-      <Field label="Ad account">
+      <Field label="অ্যাড অ্যাকাউন্ট">
         <select name="adAccount" className={inputCls} required value={account} onChange={(e) => { setAccount(e.target.value); pick(""); }}>
-          {sorted.map((a) => <option key={a.id} value={a.id}>{accountLabel(a)}{a.status === "active" ? "" : " — disabled in Meta"}</option>)}
+          {sorted.map((a) => <option key={a.id} value={a.id}>{accountLabel(a)}{a.status === "active" ? "" : " — Meta-তে বন্ধ"}</option>)}
         </select>
       </Field>
       {manual ? (
         <>
-          <Field label="Meta campaign ID" hint="Ads Manager → Campaigns tab → ID column. Campaign IDs usually start with 120 and are 17–18 digits.">
+          <Field label="ক্যাম্পেইন আইডি" hint="Ads Manager → Campaigns ট্যাব → ID কলাম। আইডি সাধারণত 120 দিয়ে শুরু হয়, ১৭–১৮ সংখ্যার।">
             <input name="metaId" className={inputCls + " font-mono"} inputMode="numeric" placeholder="120210000000000000" required maxLength={40} />
           </Field>
-          <Field label="Campaign name (optional)" hint="Meta sync will replace it with the real name.">
+          <Field label="ক্যাম্পেইনের নাম (ঐচ্ছিক)" hint="সিঙ্কের সময় Meta থেকে আসল নাম বসে যাবে।">
             <input name="name" className={inputCls} maxLength={200} />
           </Field>
         </>
       ) : (
         <div>
-          <div className="mb-1.5 text-sm font-medium text-zinc-200">Campaigns in Ads Manager</div>
+          <div className="mb-1.5 text-sm font-medium text-zinc-200">Ads Manager-এর ক্যাম্পেইন</div>
           {loading ? (
-            <p className="rounded-lg border border-white/10 px-3 py-4 text-sm text-zinc-500">Loading campaigns from Meta…</p>
+            <p className="rounded-lg border border-white/10 px-3 py-4 text-sm text-zinc-500">Meta থেকে ক্যাম্পেইন আনা হচ্ছে…</p>
           ) : current?.error ? (
             <p role="alert" className="rounded-lg border border-red-500/20 px-3 py-4 text-sm text-red-400">{current.error}</p>
           ) : (
@@ -340,11 +340,11 @@ function CampaignPicker({ adAccounts, clients, existing }: { adAccounts: AdAccou
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search by campaign or Page name"
-                aria-label="Search campaigns"
+                placeholder="ক্যাম্পেইন বা পেজের নাম দিয়ে খুঁজুন"
+                aria-label="ক্যাম্পেইন খুঁজুন"
                 className={inputCls + " mb-2"}
               />
-              <div role="tablist" aria-label="Campaign status" className="mb-2 flex flex-wrap gap-1.5">
+              <div role="tablist" aria-label="ক্যাম্পেইনের অবস্থা" className="mb-2 flex flex-wrap gap-1.5">
                 {FILTERS.map((f) => (
                   <button
                     key={f.key}
@@ -363,10 +363,10 @@ function CampaignPicker({ adAccounts, clients, existing }: { adAccounts: AdAccou
               </div>
               {shown.length === 0 ? (
                 <p className="rounded-lg border border-white/10 px-3 py-4 text-sm text-zinc-400">
-                  {q ? "No campaign matches your search." : "No campaigns with this status in this ad account."}
+                  {q ? "এই নামে কোনো ক্যাম্পেইন পাওয়া যায়নি।" : "এই অ্যাড অ্যাকাউন্টে এই অবস্থার কোনো ক্যাম্পেইন নেই।"}
                 </p>
               ) : (
-                <div role="radiogroup" aria-label="Campaigns" className="max-h-64 space-y-1.5 overflow-y-auto pr-1">
+                <div role="radiogroup" aria-label="ক্যাম্পেইন" className="max-h-64 space-y-1.5 overflow-y-auto pr-1">
                   {shown.map((c) => {
                     const added = existing.includes(c.id);
                     const on = picked === c.id;
@@ -385,12 +385,12 @@ function CampaignPicker({ adAccounts, clients, existing }: { adAccounts: AdAccou
                         )}
                       >
                         <span className="min-w-0">
-                          <span className="block truncate text-sm font-medium text-white">{c.name || "(no name)"}</span>
+                          <span className="block truncate text-sm font-medium text-white">{c.name || "(নাম নেই)"}</span>
                           <span className="block truncate text-xs text-zinc-400">
-                            {pageLabel(c) ? <>Page: {pageLabel(c)} · </> : null}
+                            {pageLabel(c) ? <>পেজ: {pageLabel(c)} · </> : null}
                             <span className="font-mono text-zinc-500">{c.id}</span>
-                            {c.status === "COMPLETED" && c.endsAt ? <> · ended {fmt.date(c.endsAt)}</> : null}
-                            {added ? " · already added" : ""}
+                            {c.status === "COMPLETED" && c.endsAt ? <> · শেষ {fmt.date(c.endsAt)}</> : null}
+                            {added ? " · আগেই যোগ করা" : ""}
                           </span>
                         </span>
                         <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold ring-1 ring-inset", STATUS_CLS[c.status] ?? STATUS_CLS.COMPLETED)}>
@@ -409,23 +409,23 @@ function CampaignPicker({ adAccounts, clients, existing }: { adAccounts: AdAccou
         </div>
       )}
       <button type="button" className="text-xs font-medium text-zinc-400 underline hover:text-white" onClick={() => { setManual((m) => !m); setClientChoice(null); }}>
-        {manual ? "Pick from the Ads Manager list instead" : "Type a campaign ID by hand instead"}
+        {manual ? "Ads Manager-এর তালিকা থেকে বেছে নিন" : "নিজে ক্যাম্পেইন আইডি লিখুন"}
       </button>
 
       <Field
-        label="Client"
+        label="ক্লায়েন্ট"
         hint={linked && client === linked.id
-          ? "Picked by itself: this client is linked to the campaign's Facebook Page."
-          : "The client who will see this campaign's report."}
+          ? "নিজে থেকেই বাছা হয়েছে: এই ক্লায়েন্ট ক্যাম্পেইনের Facebook পেজের সাথে যুক্ত।"
+          : "যে ক্লায়েন্ট এই ক্যাম্পেইনের রিপোর্ট দেখবেন।"}
       >
         <select name="client" className={inputCls} required value={client} onChange={(e) => setClientChoice(e.target.value)}>
-          {!manual && pickedItem && <option value="new">+ New client: {newClientName || suggestedClient(pickedItem)}</option>}
-          {clients.map((c) => <option key={c.id} value={c.id}>{c.name}{c.status === "paused" ? " (paused)" : ""}</option>)}
-          {(manual || !pickedItem) && clients.length === 0 && <option value="">Add a client on the Clients page first</option>}
+          {!manual && pickedItem && <option value="new">+ নতুন ক্লায়েন্ট: {newClientName || suggestedClient(pickedItem)}</option>}
+          {clients.map((c) => <option key={c.id} value={c.id}>{c.name}{c.status === "paused" ? " (বিরতিতে)" : ""}</option>)}
+          {(manual || !pickedItem) && clients.length === 0 && <option value="">আগে ক্লায়েন্ট পেজে একজন ক্লায়েন্ট যোগ করুন</option>}
         </select>
       </Field>
       {client === "new" && !manual && pickedItem && (
-        <Field label="New client name" hint={pickedItem.pageName ? "From the campaign's Facebook Page. You can change it." : "From the campaign name. You can change it."}>
+        <Field label="নতুন ক্লায়েন্টের নাম" hint={pickedItem.pageName ? "ক্যাম্পেইনের Facebook পেজ থেকে নেওয়া। চাইলে বদলাতে পারেন।" : "ক্যাম্পেইনের নাম থেকে নেওয়া। চাইলে বদলাতে পারেন।"}>
           <input name="newClientName" className={inputCls} required maxLength={120} value={newClientName} onChange={(e) => setNewName(e.target.value)} />
         </Field>
       )}

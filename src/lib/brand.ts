@@ -5,12 +5,12 @@
  */
 export const BRAND = {
   name: "Next Digital",
-  tagline: "Facebook ads that bring real customers.",
+  tagline: "Facebook বিজ্ঞাপন, যা আনে আসল কাস্টমার।",
   /** Short company messages shown around the site. */
   messages: [
-    "Your growth is our goal. Every taka you spend is tracked and reported honestly.",
-    "Real numbers, straight from Meta. No guesswork, no fake data.",
-    "Questions about your campaign? Message us any time and we will help.",
+    "আপনার ব্যবসার বৃদ্ধিই আমাদের লক্ষ্য। আপনার প্রতিটি টাকার খরচ সততার সাথে হিসাব রাখা হয়।",
+    "সব সংখ্যা সরাসরি Meta থেকে আসে। কোনো অনুমান নেই, কোনো ভুয়া তথ্য নেই।",
+    "ক্যাম্পেইন নিয়ে কোনো প্রশ্ন? যেকোনো সময় মেসেজ দিন, আমরা সাহায্য করব।",
   ],
   /** Full Facebook Page link, e.g. https://www.facebook.com/yourpage */
   facebookPageUrl: "https://www.facebook.com/NextDigital.xyz",

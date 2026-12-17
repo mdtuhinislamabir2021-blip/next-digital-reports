@@ -23,7 +23,7 @@ export function LiveMetaScreen({
 
   return (
     <AdminShell active="meta" adminEmail={adminEmail}>
-      <PageHeader title="Meta connection" subtitle="Connect Facebook once. Campaign results then update every hour." />
+      <PageHeader title="Meta সংযোগ" subtitle="একবার Facebook সংযোগ করুন। এরপর প্রতি ঘণ্টায় ক্যাম্পেইনের ফলাফল আপডেট হবে।" />
 
       {notice && (
         <div role="status" className={cn("mb-4 rounded-lg px-4 py-3 text-sm ring-1", notice.ok ? "bg-emerald-500/10 text-emerald-300 ring-emerald-500/20" : "bg-red-500/10 text-red-300 ring-red-500/20")}>
@@ -36,34 +36,34 @@ export function LiveMetaScreen({
         <div className="flex-1">
           {!status && (
             <>
-              <h2 className="font-semibold text-white">Not connected</h2>
+              <h2 className="font-semibold text-white">সংযুক্ত নয়</h2>
               <p className="mt-1 text-sm text-zinc-400">
-                Click the button and log in with the Facebook account that can see your clients&apos; ad accounts.
-                We only ask for permission to read ad results (ads_read). The login key is kept on the server, never in the browser.
+                বাটনে ক্লিক করে সেই Facebook অ্যাকাউন্টে লগইন করুন, যেটা দিয়ে ক্লায়েন্টদের অ্যাড অ্যাকাউন্ট দেখা যায়।
+                আমরা শুধু বিজ্ঞাপনের ফলাফল পড়ার অনুমতি (ads_read) চাই। লগইন কী সার্ভারে থাকে, কখনো ব্রাউজারে নয়।
               </p>
             </>
           )}
           {status && (
             <>
               <h2 className="flex items-center gap-2 font-semibold text-white">
-                {connected ? "Connected" : "Connection needs attention"}
+                {connected ? "সংযুক্ত" : "সংযোগে সমস্যা আছে"}
                 <StatusBadge status={connected ? "active" : "failed"} />
               </h2>
               <dl className="mt-2 grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
-                <div><dt className="inline text-zinc-500">Facebook account: </dt><dd className="inline text-zinc-200">{status.metaUserName || "—"}</dd></div>
-                <div><dt className="inline text-zinc-500">Connected: </dt><dd className="inline text-zinc-200">{fmt.dateTime(status.connectedAt)}</dd></div>
-                <div><dt className="inline text-zinc-500">Login valid until: </dt><dd className="inline text-zinc-200">{status.tokenExpiresAt ? fmt.dateTime(status.tokenExpiresAt) : "No expiry given"}</dd></div>
-                <div><dt className="inline text-zinc-500">Last checked: </dt><dd className="inline text-zinc-200">{status.lastCheckedAt ? fmt.dateTime(status.lastCheckedAt) : "—"}</dd></div>
+                <div><dt className="inline text-zinc-500">Facebook অ্যাকাউন্ট: </dt><dd className="inline text-zinc-200">{status.metaUserName || "—"}</dd></div>
+                <div><dt className="inline text-zinc-500">সংযোগের সময়: </dt><dd className="inline text-zinc-200">{fmt.dateTime(status.connectedAt)}</dd></div>
+                <div><dt className="inline text-zinc-500">লগইনের মেয়াদ: </dt><dd className="inline text-zinc-200">{status.tokenExpiresAt ? fmt.dateTime(status.tokenExpiresAt) : "মেয়াদ দেওয়া নেই"}</dd></div>
+                <div><dt className="inline text-zinc-500">শেষ যাচাই: </dt><dd className="inline text-zinc-200">{status.lastCheckedAt ? fmt.dateTime(status.lastCheckedAt) : "—"}</dd></div>
               </dl>
               {status.lastError && <p className="mt-2 text-sm text-red-400">{status.lastError}</p>}
               {connected && status.expiresSoon && (
-                <p className="mt-2 text-sm text-amber-300">The Facebook login expires soon. Click &quot;Connect again&quot; to renew it.</p>
+                <p className="mt-2 text-sm text-amber-300">Facebook লগইনের মেয়াদ শিগগিরই শেষ হবে। নতুন করতে &quot;আবার সংযোগ করুন&quot; চাপুন।</p>
               )}
             </>
           )}
           <div className="mt-4 flex flex-wrap gap-2">
             <form action={connectMeta}>
-              <ConnectButton label={status ? "Connect again" : "Connect Facebook"} />
+              <ConnectButton label={status ? "আবার সংযোগ করুন" : "Facebook সংযোগ করুন"} />
             </form>
             {connected && (
               <Button
@@ -71,24 +71,24 @@ export function LiveMetaScreen({
                 disabled={pending}
                 onClick={() => start(async () => { setResult(null); setResult(await syncMetaNow()); })}
               >
-                <RefreshCw className={cn("h-4 w-4", pending && "animate-spin")} /> {pending ? "Syncing…" : "Sync now"}
+                <RefreshCw className={cn("h-4 w-4", pending && "animate-spin")} /> {pending ? "সিঙ্ক হচ্ছে…" : "এখনই সিঙ্ক করুন"}
               </Button>
             )}
           </div>
           {result && (
-            <p role="status" className={cn("mt-3 text-sm", !result.ok ? "text-red-400" : result.message.includes("problems") ? "text-amber-300" : "text-emerald-300")}>
+            <p role="status" className={cn("mt-3 text-sm", !result.ok ? "text-red-400" : result.message.includes("সমস্যা") ? "text-amber-300" : "text-emerald-300")}>
               {result.ok ? result.message : result.error}
             </p>
           )}
         </div>
       </Card>
 
-      <h2 className="mb-3 mt-8 text-sm font-semibold uppercase tracking-wide text-zinc-400">Ad accounts this login can see</h2>
+      <h2 className="mb-3 mt-8 text-sm font-semibold uppercase tracking-wide text-zinc-400">এই লগইনে দেখা যায় এমন অ্যাড অ্যাকাউন্ট</h2>
       <Card>
         {adAccounts.length === 0 ? (
-          <p className="py-8 text-center text-sm text-zinc-500">No ad accounts yet. They appear here after you connect.</p>
+          <p className="py-8 text-center text-sm text-zinc-500">এখনো কোনো অ্যাড অ্যাকাউন্ট নেই। সংযোগের পর এখানে দেখা যাবে।</p>
         ) : (
-          <Table head={["Name", "Ad account ID", "Currency", "Time zone", "Campaigns"]}>
+          <Table head={["নাম", "অ্যাড অ্যাকাউন্ট আইডি", "মুদ্রা", "টাইম জোন", "ক্যাম্পেইন"]}>
             {adAccounts.map((a) => (
               <tr key={a.id}>
                 <td className="text-white">{a.name || "—"}</td>
@@ -102,8 +102,8 @@ export function LiveMetaScreen({
         )}
         {nonUsd.length > 0 && (
           <p className="mt-3 text-xs text-amber-300">
-            Reports show spend in USD. Accounts in another currency ({nonUsd.map((a) => a.currency).join(", ")}) will show their own
-            currency&apos;s numbers under a $ sign, so double-check before sharing those reports.
+            রিপোর্টে খরচ USD-তে দেখানো হয়। অন্য মুদ্রার অ্যাকাউন্টের ({nonUsd.map((a) => a.currency).join(", ")}) সংখ্যা $ চিহ্নের সাথে
+            দেখাবে, তাই সেই রিপোর্ট পাঠানোর আগে মিলিয়ে নিন।
           </p>
         )}
       </Card>
@@ -113,21 +113,21 @@ export function LiveMetaScreen({
 
 function ConnectButton({ label }: { label: string }) {
   const { pending } = useFormStatus();
-  return <Button type="submit" disabled={pending}>{pending ? "Opening Facebook…" : label}</Button>;
+  return <Button type="submit" disabled={pending}>{pending ? "Facebook খুলছে…" : label}</Button>;
 }
 
 function noticeFor(connected: string | null, accounts: string | null, error: string | null): { ok: boolean; text: string } | null {
   if (connected === "1") {
     const n = Number(accounts ?? "0");
-    return { ok: true, text: `Facebook is connected. ${n} ad account${n === 1 ? "" : "s"} found. Click "Sync now" to pull results, or wait for the hourly update.` };
+    return { ok: true, text: `Facebook সংযুক্ত হয়েছে। ${n}টি অ্যাড অ্যাকাউন্ট পাওয়া গেছে। ফলাফল আনতে "এখনই সিঙ্ক করুন" চাপুন, অথবা প্রতি ঘণ্টার আপডেটের জন্য অপেক্ষা করুন।` };
   }
   switch (error) {
-    case "denied": return { ok: false, text: "Facebook login was cancelled. Nothing was changed." };
-    case "permission": return { ok: false, text: "Facebook did not give permission to read ad results (ads_read). Please connect again and allow it." };
-    case "failed": return { ok: false, text: "Facebook connection failed. Please try again. If it keeps failing, check the Meta app settings." };
-    case "expired": return { ok: false, text: "That connect attempt expired. Please click Connect again." };
-    case "setup": return { ok: false, text: "The Meta app settings are not finished yet: META_APP_ID and META_APP_SECRET must be added in Supabase (Edge Functions → Secrets). Nothing was changed." };
-    case "start": return { ok: false, text: "Could not start the Facebook connection. Please try again." };
+    case "denied": return { ok: false, text: "Facebook লগইন বাতিল করা হয়েছে। কিছুই বদলায়নি।" };
+    case "permission": return { ok: false, text: "Facebook বিজ্ঞাপনের ফলাফল পড়ার অনুমতি (ads_read) দেয়নি। আবার সংযোগ করে অনুমতি দিন।" };
+    case "failed": return { ok: false, text: "Facebook সংযোগ ব্যর্থ হয়েছে। আবার চেষ্টা করুন। বারবার হলে Meta অ্যাপের সেটিংস দেখুন।" };
+    case "expired": return { ok: false, text: "সংযোগের চেষ্টার মেয়াদ শেষ। আবার সংযোগ করুন চাপুন।" };
+    case "setup": return { ok: false, text: "Meta অ্যাপের সেটিংস এখনো শেষ হয়নি: Supabase-এ (Edge Functions → Secrets) META_APP_ID আর META_APP_SECRET যোগ করতে হবে। কিছুই বদলায়নি।" };
+    case "start": return { ok: false, text: "Facebook সংযোগ শুরু করা যায়নি। আবার চেষ্টা করুন।" };
     default: return null;
   }
 }
@@ -135,16 +135,16 @@ function noticeFor(connected: string | null, accounts: string | null, error: str
 export function LiveSyncScreen({ runs, adminEmail }: { runs: SyncRunRow[]; adminEmail: string }) {
   return (
     <AdminShell active="sync" adminEmail={adminEmail}>
-      <PageHeader title="Sync" subtitle="History of Meta data updates. Results update automatically every hour once Facebook is connected." />
+      <PageHeader title="সিঙ্ক" subtitle="Meta থেকে তথ্য আপডেটের ইতিহাস। Facebook সংযুক্ত থাকলে প্রতি ঘণ্টায় নিজে থেকেই আপডেট হয়।" />
       <Card>
         {runs.length === 0 ? (
-          <p className="py-10 text-center text-sm text-zinc-500">No sync has run yet.</p>
+          <p className="py-10 text-center text-sm text-zinc-500">এখনো কোনো সিঙ্ক হয়নি।</p>
         ) : (
-          <Table head={["Started", "Trigger", "Status", "Campaigns", "Error"]}>
+          <Table head={["শুরু", "কীভাবে", "অবস্থা", "ক্যাম্পেইন", "সমস্যা"]}>
             {runs.map((r) => (
               <tr key={r.id}>
                 <td className="text-zinc-300">{fmt.dateTime(r.startedAt)}</td>
-                <td className="text-zinc-400">{r.trigger}</td>
+                <td className="text-zinc-400">{r.trigger === "cron" ? "স্বয়ংক্রিয়" : r.trigger === "manual" ? "নিজে চালানো" : r.trigger}</td>
                 <td><StatusBadge status={r.status} /></td>
                 <td className="text-zinc-300">{r.campaignsSynced}</td>
                 <td className="max-w-xs truncate text-xs text-zinc-500">{r.error ?? ""}</td>
