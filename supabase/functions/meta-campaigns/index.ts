@@ -44,7 +44,8 @@ Deno.serve(async (req) => {
       await sql`update public.meta_connections set status = 'invalid', last_error = 'Meta login expired or was removed. Connect again.', last_checked_at = now() where id = ${conn.id}`;
       return json({ error: "Meta login expired. Connect Facebook again." }, 409);
     }
-    console.error("[meta-campaigns]", e instanceof Error ? e.message : e);
+    console.error("[meta-campaigns]", acct.meta_ad_account_id, e instanceof Error ? e.message : e,
+      e instanceof MetaError ? JSON.stringify(e.meta ?? {}) : "");
     return json({ error: "Could not load campaigns from Meta. Please try again." }, 502);
   }
 });
