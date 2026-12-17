@@ -68,7 +68,7 @@ export function BrandMessageBand({ message = BRAND.messages[2], context }: { mes
 }
 
 /** Branded footer used on client-facing pages. */
-export function BrandFooter() {
+export function BrandFooter({ contacts = true }: { contacts?: boolean }) {
   return (
     <footer className="border-t border-brand/20 bg-ink-950">
       <div className="mx-auto flex max-w-6xl flex-col items-center gap-4 px-4 py-8 text-center sm:px-6 md:flex-row md:justify-between md:text-left">
@@ -78,7 +78,7 @@ export function BrandFooter() {
           </p>
           <p className="mt-1 text-xs text-zinc-500">{BRAND.messages[1]} তথ্যের উৎস: Meta Ads।</p>
         </div>
-        <ContactButtons />
+        {contacts && <ContactButtons />}
       </div>
     </footer>
   );

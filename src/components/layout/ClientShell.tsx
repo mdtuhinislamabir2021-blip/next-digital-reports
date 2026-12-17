@@ -4,7 +4,9 @@ import { PrototypeBanner } from "@/components/ui";
 import { Logo } from "@/components/ui/Logo";
 import { BRAND } from "@/lib/brand";
 
-export function ClientShell({ children, right, banner = true }: { children: ReactNode; right?: ReactNode; banner?: boolean }) {
+export function ClientShell({
+  children, right, banner = true, footerContacts = true,
+}: { children: ReactNode; right?: ReactNode; banner?: boolean; footerContacts?: boolean }) {
   return (
     <div className="flex min-h-screen flex-col">
       {banner && <PrototypeBanner />}
@@ -19,7 +21,7 @@ export function ClientShell({ children, right, banner = true }: { children: Reac
         </div>
       </header>
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-10">{children}</main>
-      <BrandFooter />
+      <BrandFooter contacts={footerContacts} />
     </div>
   );
 }

@@ -72,7 +72,22 @@ function CampaignDetails({ campaign, totalSpend, today }: { campaign: ReportData
     campaign.lifetimeBudget ? `মোট ${money(campaign.lifetimeBudget, cur)}` : null,
     campaign.dailyBudget ? `প্রতিদিন ${money(campaign.dailyBudget, cur)}` : null,
   ].filter(Boolean);
-  const ended = campaign.endTime ? new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka" }).format(new Date(campaign.endTime)) < today : false;
+  const dhakaDay = (iso: string) => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka" }).format(new Date(iso));
+  const dayDiff = (a: string, b: string) => Math.round((Date.parse(b + "T00:00:00Z") - Date.parse(a + "T00:00:00Z")) / 86400000);
+  const startDay = campaign.startTime ? dhakaDay(campaign.startTime) : null;
+  const endDay = campaign.endTime ? dhakaDay(campaign.endTime) : null;
+  const ended = endDay ? endDay < today : false;
+  const started = startDay ? startDay <= today : false;
+  // "Day 5 of 10" style line, like the schedule in Ads Manager.
+  const totalDays = startDay && endDay ? dayDiff(startDay, endDay) + 1 : null;
+  const daysRun = startDay && started ? Math.min(dayDiff(startDay, ended && endDay ? endDay : today) + 1, totalDays ?? Infinity) : 0;
+  const daysLeft = endDay && !ended ? dayDiff(today, endDay) : null;
+  const schedule = !startDay ? null
+    : !started ? `${dayDiff(today, startDay)} দিন পরে শুরু হবে`
+    : ended ? `মোট ${daysRun} দিন চলেছে`
+    : daysLeft !== null ? `${daysRun} দিন ধরে চলছে · আর ${daysLeft === 0 ? "আজই শেষ দিন" : `${daysLeft} দিন বাকি`}`
+    : `${daysRun} দিন ধরে চলছে`;
+  const used = campaign.lifetimeBudget ? Math.min(100, Math.round((totalSpend / campaign.lifetimeBudget) * 100)) : null;
   const items = [
     { label: "শুরু হয়েছে", value: campaign.startTime ? dhakaDate(campaign.startTime) : "—", icon: CalendarClock, sub: undefined as string | undefined },
     {
@@ -86,7 +101,7 @@ function CampaignDetails({ campaign, totalSpend, today }: { campaign: ReportData
       label: "এখন পর্যন্ত মোট খরচ",
       value: fmt.usd(totalSpend),
       icon: DollarSign,
-      sub: campaign.lifetimeBudget ? `বাজেটের ${Math.min(100, Math.round((totalSpend / campaign.lifetimeBudget) * 100))}% খরচ হয়েছে` : undefined,
+      sub: used !== null ? `বাজেটের ${used}% খরচ হয়েছে` : undefined,
     },
   ];
   return (
@@ -101,6 +116,22 @@ function CampaignDetails({ campaign, totalSpend, today }: { campaign: ReportData
           </div>
         ))}
       </div>
+      {(schedule || used !== null) && (
+        <div className="mt-5 space-y-3 border-t border-white/[.07] pt-4">
+          {schedule && <p className="text-sm text-zinc-300">{schedule}</p>}
+          {used !== null && (
+            <div>
+              <div className="mb-1.5 flex justify-between text-xs text-zinc-400">
+                <span>বাজেট খরচ</span>
+                <span>{fmt.usd(totalSpend)} / {money(campaign.lifetimeBudget!, cur)}</span>
+              </div>
+              <div className="h-2 overflow-hidden rounded-full bg-white/[.07]" role="progressbar" aria-valuenow={used} aria-valuemin={0} aria-valuemax={100} aria-label="বাজেট খরচ">
+                <div className="h-full rounded-full bg-gradient-to-r from-brand-600 to-brand" style={{ width: `${used}%` }} />
+              </div>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }
@@ -137,6 +168,10 @@ export function ReportView({ data, banner = false }: { data: ReportData; banner?
     : period === "lifetime" ? (data.periodReach.lifetime ?? (campaign.lifetimeReach || null))
     : (data.periodReach[period] ?? null);
   const t = computeTotals(rows, reach ?? 0);
+  const periodText = period === "lifetime" ? "শুরু থেকে এখন পর্যন্ত"
+    : period === "today" ? "আজ"
+    : period === "custom" ? `${fmt.date(range.from)} থেকে ${fmt.date(range.to)} পর্যন্ত`
+    : PERIODS.find((p) => p.key === period)!.label + "ে";
   const totalSpend = useMemo(() => daily.reduce((a, r) => a + r.spendUsd, 0), [daily]);
 
   const updated = campaign.lastSyncedAt ? `আপডেট: ${fmt.dateTime(campaign.lastSyncedAt)}` : "এখনো আপডেট হয়নি";
@@ -154,19 +189,20 @@ export function ReportView({ data, banner = false }: { data: ReportData; banner?
     },
   ];
   const kpis = [
-    { label: "রিচ", value: reach === null ? "—" : fmt.int(reach), icon: Users },
-    { label: "ইম্প্রেশন", value: fmt.int(t.impressions), icon: Eye },
-    { label: "এনগেজমেন্ট", value: fmt.int(t.engagement), icon: Heart },
-    { label: "সব ক্লিক", value: fmt.int(t.clicks), icon: MousePointerClick },
-    { label: "লিংক ক্লিক", value: fmt.int(t.linkClicks), icon: Link2 },
-    { label: "CTR", value: fmt.pct(t.ctr), icon: Percent },
-    { label: "CPC", value: fmt.usd(t.cpc), icon: Tag },
-    { label: "CPM", value: fmt.usd(t.cpm), icon: TrendingUp },
+    { label: "রিচ", value: reach === null ? "—" : fmt.int(reach), icon: Users, hint: "কতজন মানুষ বিজ্ঞাপন দেখেছে" },
+    { label: "ইম্প্রেশন", value: fmt.int(t.impressions), icon: Eye, hint: "মোট কতবার বিজ্ঞাপন দেখানো হয়েছে" },
+    { label: "এনগেজমেন্ট", value: fmt.int(t.engagement), icon: Heart, hint: "লাইক, কমেন্ট, শেয়ার, ক্লিক" },
+    { label: "সব ক্লিক", value: fmt.int(t.clicks), icon: MousePointerClick, hint: "বিজ্ঞাপনে যেকোনো ক্লিক" },
+    { label: "লিংক ক্লিক", value: fmt.int(t.linkClicks), icon: Link2, hint: "লিংক বা বাটনে ক্লিক" },
+    { label: "CTR", value: fmt.pct(t.ctr), icon: Percent, hint: "যারা দেখেছে তাদের কত % ক্লিক করেছে" },
+    { label: "CPC", value: fmt.usd(t.cpc), icon: Tag, hint: "প্রতি ক্লিকের খরচ" },
+    { label: "CPM", value: fmt.usd(t.cpm), icon: TrendingUp, hint: "প্রতি ১০০০ বার দেখানোর খরচ" },
   ];
 
   return (
     <ClientShell
       banner={banner}
+      footerContacts={false}
       right={<span className="hidden items-center gap-1.5 text-xs text-zinc-400 sm:inline-flex"><Clock className="h-3.5 w-3.5" /> {updated}</span>}
     >
       <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
@@ -180,7 +216,7 @@ export function ReportView({ data, banner = false }: { data: ReportData; banner?
           </div>
         </div>
         {daily.length > 0 && (
-          <div className="flex max-w-full self-start overflow-x-auto rounded-lg bg-ink-800 p-1 ring-1 ring-white/[.07] lg:self-auto" role="group" aria-label="রিপোর্টের সময়কাল">
+          <div className="flex flex-wrap gap-1 self-start rounded-lg bg-ink-800 p-1 ring-1 ring-white/[.07] lg:self-auto" role="group" aria-label="রিপোর্টের সময়কাল">
             {PERIODS.map((p) => (
               <button
                 key={p.key}
@@ -222,7 +258,14 @@ export function ReportView({ data, banner = false }: { data: ReportData; banner?
             </div>
           )}
 
-          <div className="mt-8 grid gap-3 sm:grid-cols-3">
+          <p className="mt-8 rounded-xl border border-brand/20 bg-brand/[.06] px-4 py-3 text-sm leading-relaxed text-zinc-200">
+            <span className="font-semibold text-white">{periodText}</span>{" "}
+            {t.spendUsd > 0 || t.messages > 0
+              ? <>{fmt.usd(t.spendUsd)} খরচে <b className="text-white">{fmt.int(t.messages)}টি মেসেজ</b> এসেছে{t.messages ? <>, প্রতিটি মেসেজের খরচ <b className="text-white">{fmt.usd(t.spendUsd / t.messages)}</b></> : null}।</>
+              : <>এখনো কোনো খরচ বা মেসেজ হয়নি।</>}
+            {period === "today" && <span className="text-zinc-400"> আজকের সংখ্যা প্রতি ঘণ্টায় আপডেট হয়।</span>}
+          </p>
+          <div className="mt-3 grid gap-3 sm:grid-cols-3">
             {hero.map(({ label, value, icon: Icon, sub }) => (
               <div key={label} className="rounded-2xl bg-gradient-to-br from-brand to-brand-600 p-5 sm:p-6">
                 <div className="flex items-center gap-2 text-sm font-medium text-white/85"><Icon className="h-4 w-4" /> {label}</div>
@@ -232,10 +275,11 @@ export function ReportView({ data, banner = false }: { data: ReportData; banner?
             ))}
           </div>
           <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {kpis.map(({ label, value, icon: Icon }) => (
+            {kpis.map(({ label, value, icon: Icon, hint }) => (
               <div key={label} className="rounded-2xl border border-white/[.07] bg-ink-800 p-4 sm:p-5">
                 <div className="flex items-center gap-2 text-xs font-medium text-zinc-400"><Icon className="h-4 w-4" /> {label}</div>
                 <div className="mt-2 text-xl font-extrabold tracking-tight text-white sm:text-2xl">{value}</div>
+                <div className="mt-1 text-[11px] leading-snug text-zinc-500">{hint}</div>
               </div>
             ))}
           </div>
@@ -289,11 +333,11 @@ export function ReportView({ data, banner = false }: { data: ReportData; banner?
               <p className="py-6 text-center text-sm text-zinc-500">এই সময়ে কোনো ফলাফল নেই।</p>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[560px] text-right text-sm">
+                <table className="w-full text-right sm:min-w-[640px] text-sm">
                   <thead>
                     <tr className="border-b border-white/[.07] text-xs text-zinc-500">
-                      {["তারিখ", "খরচ", "মেসেজ", "ইম্প্রেশন", "ক্লিক", "এনগেজমেন্ট"].map((h) => (
-                        <th key={h} className="px-3 py-2.5 font-medium first:pl-0 first:text-left last:pr-0">{h}</th>
+                      {["তারিখ", "খরচ", "মেসেজ", "প্রতি মেসেজ", "রিচ", "ইম্প্রেশন", "এনগেজমেন্ট"].map((h, i) => (
+                        <th key={h} className={cn("px-3 py-2.5 font-medium first:pl-0 first:text-left last:pr-0", i > 3 && "hidden sm:table-cell")}>{h}</th>
                       ))}
                     </tr>
                   </thead>
@@ -303,9 +347,10 @@ export function ReportView({ data, banner = false }: { data: ReportData; banner?
                         <td className="text-white">{fmt.shortDate(r.date)}</td>
                         <td>{fmt.usd(r.spendUsd)}</td>
                         <td>{fmt.int(r.messages)}</td>
-                        <td>{fmt.int(r.impressions)}</td>
-                        <td>{fmt.int(r.clicks)}</td>
-                        <td>{fmt.int(r.engagement)}</td>
+                        <td>{r.messages ? fmt.usd(r.spendUsd / r.messages) : "—"}</td>
+                        <td className="hidden sm:table-cell">{fmt.int(r.reach)}</td>
+                        <td className="hidden sm:table-cell">{fmt.int(r.impressions)}</td>
+                        <td className="hidden sm:table-cell">{fmt.int(r.engagement)}</td>
                       </tr>
                     ))}
                   </tbody>
