@@ -12,6 +12,8 @@ export interface ClientRow {
   company: string;
   contactEmail: string | null;
   status: "active" | "paused";
+  /** Facebook Page this client advertises, if linked. */
+  metaPageId: string | null;
   createdAt: string;
   campaignCount: number;
   activeLinkCount: number;
@@ -85,7 +87,7 @@ export async function listClients(): Promise<ClientRow[]> {
   const db = await createSupabaseServerClient();
   const { data, error } = await db
     .from("clients")
-    .select("id, name, company, contact_email, status, created_at, campaigns(id, report_links(revoked_at, expires_at))")
+    .select("id, name, company, contact_email, status, meta_page_id, created_at, campaigns(id, report_links(revoked_at, expires_at))")
     .order("created_at", { ascending: false });
   if (error || !data) fail("clients", error);
   return data.map((c: Raw) => {
@@ -96,6 +98,7 @@ export async function listClients(): Promise<ClientRow[]> {
       company: c.company as string,
       contactEmail: (c.contact_email as string | null) ?? null,
       status: c.status as ClientRow["status"],
+      metaPageId: (c.meta_page_id as string | null) ?? null,
       createdAt: c.created_at as string,
       campaignCount: campaigns.length,
       activeLinkCount: campaigns.reduce((a, cp) => a + cp.report_links.filter((l) => linkIsActive(l)).length, 0),

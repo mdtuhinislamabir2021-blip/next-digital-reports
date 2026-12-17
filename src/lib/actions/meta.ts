@@ -82,7 +82,15 @@ export async function syncMetaNow(): Promise<SyncResult> {
   return { ok: false, error: `Sync failed. ${msg} See the campaign list for details.` };
 }
 
-export interface MetaCampaignOption { id: string; name: string; status: string }
+export interface MetaCampaignOption {
+  id: string;
+  name: string;
+  /** As Ads Manager shows it: ACTIVE, IN_REVIEW, PROCESSING, ERROR, REJECTED or COMPLETED. */
+  status: string;
+  endsAt: string | null;
+  pageId: string | null;
+  pageName: string | null;
+}
 export type CampaignListResult = { ok: true; campaigns: MetaCampaignOption[] } | { ok: false; error: string };
 
 /** Campaigns in one ad account, straight from Meta (via the meta-campaigns function). */

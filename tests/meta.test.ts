@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  actionValue, addDays, dailyInsightsUrl, deliveryStatus, isTokenError, MESSAGES_ACTION, parseDailyInsight, periodRanges,
+  actionValue, addDays, campaignPageId, dailyInsightsUrl, deliveryStatus, isTokenError, MESSAGES_ACTION, parseDailyInsight, periodRanges,
   periodReachUrl, sameAdAccount, todayIn, hmacSha256Hex,
 } from "../supabase/functions/_shared/meta.ts";
 
@@ -66,15 +66,27 @@ test("delivery status matches Ads Manager's Delivery column", () => {
   const ads = (...s: string[]) => ({ data: s.map((effective_status) => ({ effective_status })) });
   const sets = (...e: (string | undefined)[]) => ({ data: e.map((end_time) => ({ effective_status: "ACTIVE", end_time })) });
   assert.equal(deliveryStatus({ effective_status: "ACTIVE", adsets: sets(future), ads: ads("ACTIVE", "PAUSED") }, now), "ACTIVE");
-  assert.equal(deliveryStatus({ effective_status: "ACTIVE", ads: ads("PENDING_REVIEW") }, now), "IN_REVIEW");
-  assert.equal(deliveryStatus({ effective_status: "ACTIVE", ads: ads("IN_PROCESS", "PAUSED") }, now), "PROCESSING");
+  const one = sets(future);
+  assert.equal(deliveryStatus({ effective_status: "ACTIVE", adsets: one, ads: ads("PENDING_REVIEW") }, now), "IN_REVIEW");
+  assert.equal(deliveryStatus({ effective_status: "ACTIVE", adsets: one, ads: ads("IN_PROCESS", "PAUSED") }, now), "PROCESSING");
   assert.equal(deliveryStatus({ effective_status: "IN_PROCESS" }, now), "PROCESSING");
-  assert.equal(deliveryStatus({ effective_status: "ACTIVE", ads: ads("DISAPPROVED") }, now), "REJECTED");
-  assert.equal(deliveryStatus({ effective_status: "ACTIVE", ads: ads("WITH_ISSUES") }, now), "ERROR");
+  assert.equal(deliveryStatus({ effective_status: "ACTIVE", adsets: one, ads: ads("DISAPPROVED") }, now), "REJECTED");
+  assert.equal(deliveryStatus({ effective_status: "ACTIVE", adsets: one, ads: ads("WITH_ISSUES") }, now), "ERROR");
   assert.equal(deliveryStatus({ effective_status: "ACTIVE", stop_time: past, ads: ads("ACTIVE") }, now), "COMPLETED");
+  assert.equal(deliveryStatus({ effective_status: "ACTIVE", lifetime_budget: "4000", budget_remaining: "0", adsets: one, ads: ads("ACTIVE") }, now), "COMPLETED");
+  assert.equal(deliveryStatus({ effective_status: "ACTIVE", lifetime_budget: "4000", budget_remaining: "900", adsets: one, ads: ads("ACTIVE") }, now), "ACTIVE");
+  assert.equal(deliveryStatus({ effective_status: "ACTIVE", budget_remaining: "0", adsets: one, ads: ads("ACTIVE") }, now), "ACTIVE");
+  assert.equal(deliveryStatus({ effective_status: "ACTIVE" }, now), "OFF");
+  assert.equal(deliveryStatus({ effective_status: "ACTIVE", adsets: one }, now), "OFF");
   assert.equal(deliveryStatus({ effective_status: "ACTIVE", adsets: sets(past, past), ads: ads("ACTIVE") }, now), "COMPLETED");
   assert.equal(deliveryStatus({ effective_status: "ACTIVE", adsets: sets(past, undefined), ads: ads("ACTIVE") }, now), "ACTIVE");
   assert.equal(deliveryStatus({ effective_status: "PAUSED" }, now), "OFF");
-  assert.equal(deliveryStatus({ effective_status: "ACTIVE", ads: ads("PAUSED", "ADSET_PAUSED") }, now), "OFF");
-  assert.equal(deliveryStatus({ effective_status: "ACTIVE", ads: ads("ACTIVE", "PENDING_REVIEW") }, now), "ACTIVE");
+  assert.equal(deliveryStatus({ effective_status: "ACTIVE", adsets: one, ads: ads("PAUSED", "ADSET_PAUSED") }, now), "OFF");
+  assert.equal(deliveryStatus({ effective_status: "ACTIVE", adsets: one, ads: ads("ACTIVE", "PENDING_REVIEW") }, now), "ACTIVE");
+});
+
+test("campaign page comes from the ad set, else the ad creative", () => {
+  assert.equal(campaignPageId({ adsets: { data: [{ promoted_object: { page_id: "349312924922431" } }] } }), "349312924922431");
+  assert.equal(campaignPageId({ adsets: { data: [{}] }, ads: { data: [{ creative: { actor_id: "203983043143869" } }] } }), "203983043143869");
+  assert.equal(campaignPageId({ ads: { data: [{ creative: { actor_id: "bad id" } }] } }), null);
 });

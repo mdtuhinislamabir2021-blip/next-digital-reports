@@ -2,14 +2,25 @@
 // a campaign by name instead of typing its ID.
 //
 // Only a signed-in admin may call it (their own login token). The Meta token
-// stays here on the server; only campaign IDs, names and statuses go back.
+// stays here on the server; only campaign IDs, names, statuses and the
+// Facebook Page each campaign advertises go back.
 import { adminFromRequest, db, graphList, json, MetaError, GRAPH } from "../_shared/server.ts";
-import { DELIVERY_FIELDS, deliveryStatus, isTokenError, type DeliveryInput } from "../_shared/meta.ts";
+import { campaignPageId, DELIVERY_FIELDS, deliveryStatus, isTokenError, type DeliveryInput } from "../_shared/meta.ts";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-// Only campaigns that Ads Manager shows as Active, In review or Processing
-// are offered (worked out like Ads Manager's Delivery column).
-const ORDER: Record<string, number> = { ACTIVE: 0, IN_REVIEW: 1, PROCESSING: 2 };
+// Status as Ads Manager's Delivery column shows it. Campaigns that are off,
+// deleted or have nothing to deliver are left out.
+const ORDER: Record<string, number> = { ACTIVE: 0, IN_REVIEW: 1, PROCESSING: 2, ERROR: 3, REJECTED: 4, COMPLETED: 5 };
+
+/** Page names, when the Meta login allows reading the person's Pages. Never fails. */
+async function pageNames(token: string): Promise<Map<string, string>> {
+  const names = new Map<string, string>();
+  try {
+    const pages = await graphList<{ id: string; name?: string }>(`${GRAPH}/me/accounts?fields=id,name&limit=100`, token, 5);
+    for (const p of pages) if (p.id && p.name) names.set(p.id, p.name.slice(0, 120));
+  } catch { /* no Page permission: names stay unknown */ }
+  return names;
+}
 
 Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ error: "Not found" }, 404);
@@ -31,17 +42,31 @@ Deno.serve(async (req) => {
      where c.status = 'active'
      order by c.created_at desc limit 1`;
   if (!conn) return json({ error: "Meta is not connected. Connect Facebook first." }, 409);
+  const token = conn.token as string;
 
   try {
-    const rows = await graphList<{ id: string; name?: string } & DeliveryInput>(
-      `${GRAPH}/${acct.meta_ad_account_id}/campaigns?fields=id,name,${DELIVERY_FIELDS}&limit=25`,
-      conn.token as string, 40);
+    const [rows, names] = await Promise.all([
+      graphList<{ id: string; name?: string; stop_time?: string } & DeliveryInput>(
+        `${GRAPH}/${acct.meta_ad_account_id}/campaigns?fields=id,name,${DELIVERY_FIELDS}&limit=25`, token, 40),
+      pageNames(token),
+    ]);
     const campaigns = rows
       .filter((r) => /^[0-9]{6,25}$/.test(r.id))
-      .map((r) => ({ id: r.id, name: (r.name ?? "").slice(0, 300), status: deliveryStatus(r) as string }))
+      .map((r) => {
+        const pageId = campaignPageId(r);
+        return {
+          id: r.id,
+          name: (r.name ?? "").slice(0, 300),
+          status: deliveryStatus(r) as string,
+          endsAt: r.stop_time ?? null,
+          pageId,
+          pageName: pageId ? names.get(pageId) ?? null : null,
+        };
+      })
       .filter((r) => r.status in ORDER)
-      .sort((a, b) => (ORDER[a.status] ?? 4) - (ORDER[b.status] ?? 4) || a.name.localeCompare(b.name));
-    return json({ campaigns });
+      // Meta lists newest first; keep that order inside each status.
+      .sort((a, b) => ORDER[a.status] - ORDER[b.status]);
+    return json({ campaigns, pageNamesAvailable: names.size > 0 });
   } catch (e) {
     if (e instanceof MetaError && isTokenError(e.meta)) {
       await sql`update public.meta_connections set status = 'invalid', last_error = 'Meta login expired or was removed. Connect again.', last_checked_at = now() where id = ${conn.id}`;
