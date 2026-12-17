@@ -53,7 +53,7 @@ export function LiveReportLinksScreen({
           </p>
         ) : (
           <Table head={["Label", "Campaign", "Views", "Expires", "Status", ""]}>
-            {links.map((l) => {
+            {[...links].sort((a, b) => Number(linkStatus(a) !== "active") - Number(linkStatus(b) !== "active")).map((l) => {
               const status = linkStatus(l);
               return (
                 <tr key={l.id}>

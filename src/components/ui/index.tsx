@@ -177,17 +177,24 @@ export const inputCls =
   "h-11 w-full rounded-lg border border-white/10 bg-ink-900 px-3.5 text-base text-white placeholder:text-zinc-600 outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/30 sm:text-sm";
 
 export function Table({ head, children }: { head: string[]; children: ReactNode }) {
+  const ref = useRef<HTMLTableSectionElement>(null);
+  // On phones each row becomes a small card; every cell shows its column name.
+  useEffect(() => {
+    ref.current?.querySelectorAll("tr").forEach((tr) => {
+      Array.from(tr.children).forEach((td, i) => (td as HTMLElement).setAttribute("data-label", head[i] ?? ""));
+    });
+  });
   return (
-    <div className="overflow-x-auto">
+    <div className="rtable overflow-x-auto">
       <table className="w-full min-w-[640px] text-left text-sm">
         <thead>
           <tr className="border-b border-white/[.07] text-xs text-zinc-500">
-            {head.map((h) => (
-              <th key={h} className="px-4 py-3 font-medium first:pl-0 last:pr-0">{h}</th>
+            {head.map((h, i) => (
+              <th key={h || i} className="px-4 py-3 font-medium first:pl-0 last:pr-0">{h}</th>
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-white/[.05] [&_td]:px-4 [&_td]:py-3.5 [&_td:first-child]:pl-0 [&_td:last-child]:pr-0">
+        <tbody ref={ref} className="divide-y divide-white/[.05] [&_td]:px-4 [&_td]:py-3.5 [&_td:first-child]:pl-0 [&_td:last-child]:pr-px">
           {children}
         </tbody>
       </table>

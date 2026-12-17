@@ -22,3 +22,27 @@ body {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Tables become stacked cards on phones (see Table in components/ui). */
+@media (max-width: 639px) {
+  .rtable { overflow: visible; }
+  .rtable table { min-width: 0 !important; }
+  .rtable thead { display: none; }
+  .rtable tbody, .rtable tr { display: block; width: 100%; }
+  .rtable tr { padding: 14px 0; }
+  .rtable tbody td {
+    display: grid; grid-template-columns: minmax(84px, auto) minmax(0, 1fr); column-gap: 12px;
+    align-items: center; justify-items: end; text-align: right;
+    width: 100%; padding: 5px 0 !important;
+  }
+  .rtable tbody td::before { content: attr(data-label); grid-row: 1 / span 4; align-self: start; justify-self: start; color: #71717a; font-size: 12px; text-align: left; padding-top: 2px; }
+  .rtable tbody td > * { grid-column: 2; }
+  .rtable tbody td[data-label=""] { grid-template-columns: minmax(0, 1fr); }
+  .rtable tbody td[data-label=""]::before { content: none; }
+  .rtable tbody td[data-label=""] > * { grid-column: 1; }
+  .rtable tbody td:first-child { grid-template-columns: minmax(0, 1fr); justify-items: start; text-align: left; padding-bottom: 8px !important; }
+  .rtable tbody td:first-child::before { content: none; }
+  .rtable tbody td:first-child > * { grid-column: 1; }
+  .rtable tbody td[colspan] { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; }
+  .rtable tbody td[colspan]::before { content: none; }
+}
