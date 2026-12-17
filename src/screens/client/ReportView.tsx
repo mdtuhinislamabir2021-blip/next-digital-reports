@@ -41,10 +41,10 @@ export interface ReportData {
 
 type PeriodKey = "today" | "last_7d" | "last_30d" | "lifetime" | "custom";
 const PERIODS: { key: PeriodKey; label: string; days: number }[] = [
+  { key: "lifetime", label: "শুরু থেকে এখন পর্যন্ত", days: 0 },
   { key: "today", label: "আজ", days: 1 },
   { key: "last_7d", label: "গত ৭ দিন", days: 7 },
   { key: "last_30d", label: "গত ৩০ দিন", days: 30 },
-  { key: "lifetime", label: "শুরু থেকে এখন পর্যন্ত", days: 0 },
   { key: "custom", label: "তারিখ বেছে নিন", days: 0 },
 ];
 const SERIES = [
@@ -113,7 +113,7 @@ function addDays(iso: string, n: number): string {
 
 export function ReportView({ data, banner = false }: { data: ReportData; banner?: boolean }) {
   const { campaign, daily, today } = data;
-  const [period, setPeriod] = useState<PeriodKey>("last_30d");
+  const [period, setPeriod] = useState<PeriodKey>("lifetime");
   const [series, setSeries] = useState<(typeof SERIES)[number]>(SERIES[0]);
   const firstDate = daily[0]?.date ?? today;
   const [from, setFrom] = useState(addDays(today, -13) < firstDate ? firstDate : addDays(today, -13));
@@ -142,7 +142,16 @@ export function ReportView({ data, banner = false }: { data: ReportData; banner?
   const updated = campaign.lastSyncedAt ? `আপডেট: ${fmt.dateTime(campaign.lastSyncedAt)}` : "এখনো আপডেট হয়নি";
   const hero = [
     { label: "মোট বিজ্ঞাপন খরচ (USD)", value: fmt.usd(t.spendUsd), icon: DollarSign, sub: undefined as string | undefined },
-    { label: "মেসেজ", value: fmt.int(t.messages), icon: MessageCircle, sub: t.messages ? `প্রতি মেসেজে ${fmt.usd(t.spendUsd / t.messages)}` : undefined },
+    { label: "মেসেজ (রেজাল্ট)", value: fmt.int(t.messages), icon: MessageCircle, sub: undefined },
+    {
+      // Ads Manager's "Cost per result" for message campaigns: spend ÷ messages.
+      label: "প্রতি মেসেজের খরচ (Cost per result)",
+      value: t.messages ? fmt.usd(t.spendUsd / t.messages) : "—",
+      icon: Tag,
+      sub: !t.messages ? "এই সময়ে এখনো কোনো মেসেজ আসেনি"
+        : t.spendUsd / t.messages < 1 ? `প্রতিটি মেসেজ প্রায় ${Math.round((t.spendUsd / t.messages) * 100)} সেন্টে`
+        : "খরচ ÷ মেসেজের সংখ্যা",
+    },
   ];
   const kpis = [
     { label: "রিচ", value: reach === null ? "—" : fmt.int(reach), icon: Users },
@@ -213,11 +222,11 @@ export function ReportView({ data, banner = false }: { data: ReportData; banner?
             </div>
           )}
 
-          <div className="mt-8 grid gap-3 sm:grid-cols-2">
+          <div className="mt-8 grid gap-3 sm:grid-cols-3">
             {hero.map(({ label, value, icon: Icon, sub }) => (
               <div key={label} className="rounded-2xl bg-gradient-to-br from-brand to-brand-600 p-5 sm:p-6">
                 <div className="flex items-center gap-2 text-sm font-medium text-white/85"><Icon className="h-4 w-4" /> {label}</div>
-                <div className="mt-2 text-[32px] font-extrabold tracking-tight text-white sm:text-[44px]">{value}</div>
+                <div className="mt-2 text-[32px] font-extrabold tracking-tight text-white sm:text-[34px] lg:text-[44px]">{value}</div>
                 {sub && <div className="mt-1 text-sm text-white/80">{sub}</div>}
               </div>
             ))}
