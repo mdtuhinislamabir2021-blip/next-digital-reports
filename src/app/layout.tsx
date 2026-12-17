@@ -11,10 +11,10 @@ export const metadata: Metadata = {
   title: "Next Digital Reports",
   description: "Next Digital-এর Facebook বিজ্ঞাপনের ক্লায়েন্ট রিপোর্ট",
   applicationName: "Next Digital Reports",
-  appleWebApp: { capable: true, title: "Next Digital", statusBarStyle: "black-translucent" },
+  appleWebApp: { capable: true, title: "Next Digital", statusBarStyle: "black" },
 };
 
-export const viewport: Viewport = { themeColor: "#0B0F14", viewportFit: "cover" };
+export const viewport: Viewport = { themeColor: "#0B0F14" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
