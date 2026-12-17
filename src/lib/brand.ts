@@ -13,9 +13,9 @@ export const BRAND = {
     "Questions about your campaign? Message us any time and we will help.",
   ],
   /** Full Facebook Page link, e.g. https://www.facebook.com/yourpage */
-  facebookPageUrl: "",
+  facebookPageUrl: "https://www.facebook.com/NextDigital.xyz",
   /** WhatsApp number with country code, digits only, e.g. 8801XXXXXXXXX */
-  whatsappNumber: "",
+  whatsappNumber: "8801789243095",
 } as const;
 
 export function whatsappLink(text?: string): string | null {
