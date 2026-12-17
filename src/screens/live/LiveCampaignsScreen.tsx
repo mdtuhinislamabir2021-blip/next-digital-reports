@@ -20,6 +20,14 @@ export function LiveCampaignsScreen({
   const [pending, start] = useTransition();
   const { toast, show } = useToast();
   const close = () => { setOpen(false); setEditing(null); setError(null); setConfirmDelete(false); };
+  const canAddNow = adAccounts.length > 0;
+  // "/admin/campaigns#add" (from the report link dialog) opens Add campaign straight away.
+  useEffect(() => {
+    if (window.location.hash !== "#add") return;
+    history.replaceState(null, "", window.location.pathname);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time open from a link
+    if (canAddNow) setOpen(true);
+  }, [canAddNow]);
   const sortedAccounts = [...adAccounts].sort(
     (a, b) => Number(b.status === "active") - Number(a.status === "active") || b.campaignCount - a.campaignCount,
   );
