@@ -3,7 +3,7 @@
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { addAdAccount, deleteCampaign, saveCampaign } from "@/lib/actions/admin";
-import { listMetaCampaigns, type MetaCampaignOption } from "@/lib/actions/meta";
+import { listMetaCampaigns, syncMetaNow, type MetaCampaignOption } from "@/lib/actions/meta";
 import { AdminShell } from "@/components/layout/AdminShell";
 import { Button, Card, cn, Field, inputCls, Modal, PageHeader, StatusBadge, Table, Toast, useToast } from "@/components/ui";
 import type { AdAccountRow, CampaignRow, ClientRow } from "@/lib/data/admin";
@@ -118,8 +118,15 @@ export function LiveCampaignsScreen({
                 name: String(f.get("name") ?? ""),
               });
               if (!res.ok) return setError(res.error);
-              show(editing ? "Campaign updated" : "Campaign added");
+              const added = !editing;
+              show(added ? "Campaign added. Loading its results from Facebook…" : "Campaign updated");
               close();
+              // Pull the new campaign's results now instead of waiting for the hourly sync.
+              if (added) {
+                void syncMetaNow()
+                  .then((r) => show(r.ok ? "Results loaded from Facebook" : r.error))
+                  .catch(() => show("Results will load with the next hourly sync."));
+              }
             });
           }}
         >
