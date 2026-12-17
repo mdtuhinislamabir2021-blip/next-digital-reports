@@ -53,6 +53,9 @@ function RealLogin({ action, notice, next }: { action: SignInAction; notice?: st
             পাসওয়ার্ড ভুলে গেছেন?
           </Link>
         </p>
+        <p className="mt-3 text-center text-sm">
+          <a className="text-brand underline-offset-4 hover:underline" href="/install">ফোনে অ্যাপ হিসেবে ইনস্টল করুন</a>
+        </p>
       </form>
     </LoginLayout>
   );
