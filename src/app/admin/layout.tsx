@@ -1,3 +1,4 @@
+import { PageLoading } from "@/components/PageLoading";
 import { Suspense } from "react";
 import { requireAdmin } from "@/lib/auth/admin";
 
@@ -13,7 +14,7 @@ async function AdminGate({ children }: { children: React.ReactNode }) {
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-ink-900" aria-busy="true" />}>
+    <Suspense fallback={<PageLoading />}>
       <AdminGate>{children}</AdminGate>
     </Suspense>
   );

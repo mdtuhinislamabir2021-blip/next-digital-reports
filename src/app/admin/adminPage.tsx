@@ -1,3 +1,4 @@
+import { PageLoading } from "@/components/PageLoading";
 import { Suspense, type ReactNode } from "react";
 import { StagePending } from "@/components/StagePending";
 import { requireAdmin } from "@/lib/auth/admin";
@@ -25,7 +26,7 @@ export function adminPage(opts: {
       return <StagePending title={opts.title} />;
     }
     return (
-      <Suspense fallback={<div className="min-h-screen bg-ink-900" aria-busy="true" />}>
+      <Suspense fallback={<PageLoading />}>
         <Live />
       </Suspense>
     );

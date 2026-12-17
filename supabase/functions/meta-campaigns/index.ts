@@ -22,6 +22,23 @@ async function pageNames(token: string): Promise<Map<string, string>> {
   return names;
 }
 
+type Row = { id: string; name?: string; stop_time?: string } & DeliveryInput;
+
+// Paused, deleted and archived campaigns are skipped by Meta itself, and big
+// pages mean fewer round trips. If Meta says the answer is too big, ask again
+// in small pages without the filter.
+const LISTED = ["ACTIVE", "PENDING_REVIEW", "IN_PROCESS", "PREAPPROVED", "PENDING_BILLING_INFO", "WITH_ISSUES", "DISAPPROVED"];
+async function listCampaigns(account: string, token: string): Promise<Row[]> {
+  const filter = encodeURIComponent(JSON.stringify([{ field: "effective_status", operator: "IN", value: LISTED }]));
+  try {
+    return await graphList<Row>(`${GRAPH}/${account}/campaigns?fields=id,name,${DELIVERY_FIELDS}&filtering=${filter}&limit=100`, token, 20);
+  } catch (e) {
+    if (e instanceof MetaError && isTokenError(e.meta)) throw e;
+    console.warn("[meta-campaigns] fast list failed, retrying in small pages:", e instanceof Error ? e.message : e);
+    return await graphList<Row>(`${GRAPH}/${account}/campaigns?fields=id,name,${DELIVERY_FIELDS}&limit=25`, token, 40);
+  }
+}
+
 Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ error: "Not found" }, 404);
   const adminId = await adminFromRequest(req).catch(() => null);
@@ -45,11 +62,7 @@ Deno.serve(async (req) => {
   const token = conn.token as string;
 
   try {
-    const [rows, names] = await Promise.all([
-      graphList<{ id: string; name?: string; stop_time?: string } & DeliveryInput>(
-        `${GRAPH}/${acct.meta_ad_account_id}/campaigns?fields=id,name,${DELIVERY_FIELDS}&limit=25`, token, 40),
-      pageNames(token),
-    ]);
+    const [rows, names] = await Promise.all([listCampaigns(acct.meta_ad_account_id as string, token), pageNames(token)]);
     const campaigns = rows
       .filter((r) => /^[0-9]{6,25}$/.test(r.id))
       .map((r) => {
