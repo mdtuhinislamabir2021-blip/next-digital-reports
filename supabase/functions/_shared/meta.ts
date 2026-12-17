@@ -136,15 +136,29 @@ export type Delivery = "ACTIVE" | "IN_REVIEW" | "PROCESSING" | "COMPLETED" | "RE
 
 /** Fields to ask Meta for, on a campaign (or on /act_x/campaigns). */
 export const DELIVERY_FIELDS =
-  "effective_status,stop_time,adsets.limit(100){effective_status,end_time},ads.limit(200){effective_status}";
+  "effective_status,stop_time,lifetime_budget,budget_remaining," +
+  "adsets.limit(100){effective_status,end_time,promoted_object}," +
+  "ads.limit(200){effective_status,creative{actor_id}}";
 
-type Edge = { data?: { effective_status?: string; end_time?: string }[] } | undefined;
-export interface DeliveryInput { effective_status?: string; stop_time?: string; adsets?: Edge; ads?: Edge }
+type Edge = {
+  data?: { effective_status?: string; end_time?: string; promoted_object?: { page_id?: string }; creative?: { actor_id?: string } }[];
+} | undefined;
+export interface DeliveryInput {
+  effective_status?: string; stop_time?: string; lifetime_budget?: string; budget_remaining?: string; adsets?: Edge; ads?: Edge;
+}
 
 const OFF = ["PAUSED", "CAMPAIGN_PAUSED", "ADSET_PAUSED", "ARCHIVED", "DELETED"];
 const REVIEW = ["PENDING_REVIEW"];
 const PROCESS = ["IN_PROCESS", "PREAPPROVED", "PENDING_BILLING_INFO"];
 const ended = (t: string | undefined, now: number) => !!t && Number.isFinite(Date.parse(t)) && Date.parse(t) <= now;
+
+/** The Facebook Page the campaign advertises (from its ad sets or ads). */
+export function campaignPageId(c: DeliveryInput): string | null {
+  const ok = (v: unknown) => (typeof v === "string" && /^[0-9]{5,25}$/.test(v) ? v : null);
+  for (const s of c.adsets?.data ?? []) { const id = ok(s.promoted_object?.page_id); if (id) return id; }
+  for (const a of c.ads?.data ?? []) { const id = ok(a.creative?.actor_id); if (id) return id; }
+  return null;
+}
 
 export function deliveryStatus(c: DeliveryInput, now = Date.now()): Delivery {
   const eff = c.effective_status ?? "";
@@ -157,6 +171,9 @@ export function deliveryStatus(c: DeliveryInput, now = Date.now()): Delivery {
   if (eff === "WITH_ISSUES") return "ERROR";
   if (eff !== "ACTIVE") return "UNKNOWN";
 
+  // A lifetime campaign budget that is fully spent: Ads Manager says Completed.
+  if (Number(c.lifetime_budget ?? 0) > 0 && c.budget_remaining !== undefined && Number(c.budget_remaining) <= 0) return "COMPLETED";
+
   // Campaign is on. Look at the ad sets that are switched on.
   const sets = (c.adsets?.data ?? []).filter((s) => !OFF.includes(s.effective_status ?? ""));
   if (c.adsets?.data && c.adsets.data.length > 0) {
@@ -165,8 +182,10 @@ export function deliveryStatus(c: DeliveryInput, now = Date.now()): Delivery {
   }
 
   // Then the ads that are switched on. One running ad makes it Active.
+  // No ad sets or no ads at all: nothing can deliver (Ads Manager: not delivering).
+  if (!c.adsets?.data || c.adsets.data.length === 0) return "OFF";
   const ads = (c.ads?.data ?? []).map((a) => a.effective_status ?? "").filter((s) => !OFF.includes(s));
-  if (!c.ads?.data || c.ads.data.length === 0) return "ACTIVE";
+  if (!c.ads?.data || c.ads.data.length === 0) return "OFF";
   if (ads.length === 0) return "OFF";
   if (ads.includes("ACTIVE")) return "ACTIVE";
   if (ads.some((s) => REVIEW.includes(s))) return "IN_REVIEW";

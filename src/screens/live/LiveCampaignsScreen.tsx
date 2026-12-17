@@ -24,7 +24,7 @@ export function LiveCampaignsScreen({
     (a, b) => Number(b.status === "active") - Number(a.status === "active") || b.campaignCount - a.campaignCount,
   );
   const closeAcc = () => { setAccOpen(false); setError(null); };
-  const canAdd = clients.length > 0 && adAccounts.length > 0;
+  const canAdd = adAccounts.length > 0;
 
   return (
     <AdminShell active="campaigns" adminEmail={adminEmail}>
@@ -36,8 +36,7 @@ export function LiveCampaignsScreen({
 
       {!canAdd && (
         <div className="mb-4 rounded-xl border border-amber-500/20 bg-amber-500/10 p-4 text-sm text-amber-200">
-          {clients.length === 0 ? "Add a client first (Clients page). " : ""}
-          {adAccounts.length === 0 ? "Add the ad account that runs the campaigns (below)." : ""}
+          Connect Facebook on the Meta connection page first, so your ad accounts appear here.
         </div>
       )}
 
@@ -104,6 +103,8 @@ export function LiveCampaignsScreen({
               const res = await saveCampaign({
                 id: editing?.id,
                 clientId: String(f.get("client") ?? ""),
+                newClientName: String(f.get("newClientName") ?? ""),
+                pageId: String(f.get("pageId") ?? ""),
                 adAccountId: String(f.get("adAccount") ?? ""),
                 metaCampaignId: editing ? editing.metaCampaignId : String(f.get("metaId") ?? ""),
                 name: String(f.get("name") ?? ""),
@@ -114,13 +115,13 @@ export function LiveCampaignsScreen({
             });
           }}
         >
-          <Field label="Client" hint="The client who will see this campaign's report.">
-            <select name="client" className={inputCls} required defaultValue={editing?.clientId}>
-              {clients.map((c) => <option key={c.id} value={c.id}>{c.name}{c.status === "paused" ? " (paused)" : ""}</option>)}
-            </select>
-          </Field>
           {editing ? (
             <>
+              <Field label="Client" hint="The client who will see this campaign's report.">
+                <select name="client" className={inputCls} required defaultValue={editing.clientId}>
+                  {clients.map((c) => <option key={c.id} value={c.id}>{c.name}{c.status === "paused" ? " (paused)" : ""}</option>)}
+                </select>
+              </Field>
               <Field label="Ad account">
                 <select name="adAccount" className={inputCls} required defaultValue={editing.adAccountId}>
                   {adAccounts.map((a) => <option key={a.id} value={a.id}>{accountLabel(a)}</option>)}
@@ -134,7 +135,7 @@ export function LiveCampaignsScreen({
               </Field>
             </>
           ) : (
-            <CampaignPicker adAccounts={adAccounts} existing={campaigns.map((c) => c.metaCampaignId)} />
+            <CampaignPicker adAccounts={adAccounts} clients={clients} existing={campaigns.map((c) => c.metaCampaignId)} />
           )}
           {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
           {editing && confirmDelete && (
@@ -221,25 +222,45 @@ function friendlySyncError(msg: string): string {
 const accountLabel = (a: AdAccountRow) => (a.name ? `${a.name} (${a.metaAdAccountId})` : a.metaAdAccountId);
 
 const STATUS_LABEL: Record<string, string> = {
-  ACTIVE: "Active", IN_REVIEW: "In review", PROCESSING: "Processing",
+  ACTIVE: "Active", IN_REVIEW: "In review", PROCESSING: "Processing", ERROR: "Error", REJECTED: "Rejected", COMPLETED: "Completed",
 };
 const STATUS_CLS: Record<string, string> = {
   ACTIVE: "bg-emerald-500/10 text-emerald-400 ring-emerald-500/20",
   IN_REVIEW: "bg-sky-500/10 text-sky-300 ring-sky-500/20",
   PROCESSING: "bg-violet-500/10 text-violet-300 ring-violet-500/20",
+  ERROR: "bg-amber-500/10 text-amber-300 ring-amber-500/20",
+  REJECTED: "bg-red-500/10 text-red-400 ring-red-500/20",
+  COMPLETED: "bg-zinc-500/10 text-zinc-300 ring-zinc-500/20",
 };
+const FILTERS: { key: string; label: string; match: string[] }[] = [
+  { key: "running", label: "Running", match: ["ACTIVE", "IN_REVIEW", "PROCESSING"] },
+  { key: "ACTIVE", label: "Active", match: ["ACTIVE"] },
+  { key: "IN_REVIEW", label: "In review", match: ["IN_REVIEW"] },
+  { key: "PROCESSING", label: "Processing", match: ["PROCESSING"] },
+  { key: "problem", label: "Rejected / Error", match: ["REJECTED", "ERROR"] },
+  { key: "COMPLETED", label: "Completed", match: ["COMPLETED"] },
+  { key: "all", label: "All", match: [] },
+];
+
+const pageLabel = (c: MetaCampaignOption) => c.pageName ?? null;
+/** Suggested name for a new client: the Page name, else the campaign name. */
+const suggestedClient = (c: MetaCampaignOption) => (pageLabel(c) ?? c.name).slice(0, 120);
 
 /**
- * New campaign: pick the ad account, and its running campaigns (active, in
- * review, processing) load from Meta. Click one to choose it. Typing an ID by
- * hand stays possible.
+ * New campaign: pick the ad account and its campaigns load from Meta, with
+ * the status Ads Manager shows. Click one; the client is picked from the
+ * campaign's Facebook Page (or a new client is made for that Page).
  */
-function CampaignPicker({ adAccounts, existing }: { adAccounts: AdAccountRow[]; existing: string[] }) {
+function CampaignPicker({ adAccounts, clients, existing }: { adAccounts: AdAccountRow[]; clients: ClientRow[]; existing: string[] }) {
   const sorted = [...adAccounts].sort((a, b) => Number(b.status === "active") - Number(a.status === "active"));
   const [account, setAccount] = useState(sorted[0]?.id ?? "");
   const [list, setList] = useState<{ account: string; items: MetaCampaignOption[] | null; error: string | null } | null>(null);
   const [manual, setManual] = useState(false);
   const [picked, setPicked] = useState("");
+  const [filter, setFilter] = useState("running");
+  const [query, setQuery] = useState("");
+  const [clientChoice, setClientChoice] = useState<string | null>(null);
+  const [newName, setNewName] = useState<string | null>(null);
   const existingRef = useRef(existing);
   useEffect(() => { existingRef.current = existing; }, [existing]);
 
@@ -250,7 +271,8 @@ function CampaignPicker({ adAccounts, existing }: { adAccounts: AdAccountRow[]; 
     listMetaCampaigns(account).then((r) => {
       if (!alive) return;
       setList({ account, items: r.ok ? r.campaigns : null, error: r.ok ? null : r.error });
-      setPicked(r.ok ? (r.campaigns.find((c) => !existingRef.current.includes(c.id))?.id ?? "") : "");
+      const free = r.ok ? r.campaigns.filter((c) => !existingRef.current.includes(c.id)) : [];
+      setPicked((free.find((c) => FILTERS[0].match.includes(c.status)) ?? free[0])?.id ?? "");
     });
     return () => { alive = false; };
   }, [account]);
@@ -258,12 +280,26 @@ function CampaignPicker({ adAccounts, existing }: { adAccounts: AdAccountRow[]; 
   const current = list?.account === account ? list : null;
   const loading = !current;
   const items = current?.items ?? null;
-  const pickedName = items?.find((c) => c.id === picked)?.name ?? "";
+  const pickedItem = items?.find((c) => c.id === picked) ?? null;
+
+  const counts = new Map(FILTERS.map((f) => [f.key, (items ?? []).filter((c) => !f.match.length || f.match.includes(c.status)).length]));
+  const active = FILTERS.find((f) => f.key === filter) ?? FILTERS[0];
+  const q = query.trim().toLowerCase();
+  const shown = (items ?? []).filter((c) =>
+    (!active.match.length || active.match.includes(c.status)) &&
+    (!q || c.name.toLowerCase().includes(q) || (c.pageName ?? "").toLowerCase().includes(q) || c.id.includes(q)));
+
+  // Client: the one linked to this campaign's Page, else a new client for it.
+  const linked = pickedItem?.pageId ? clients.find((c) => c.metaPageId === pickedItem.pageId) ?? null : null;
+  const autoClient = manual ? (clients[0]?.id ?? "new") : linked ? linked.id : "new";
+  const client = clientChoice ?? autoClient;
+  const newClientName = newName ?? (pickedItem ? suggestedClient(pickedItem) : "");
+  const pick = (id: string) => { setPicked(id); setClientChoice(null); setNewName(null); };
 
   return (
     <>
       <Field label="Ad account">
-        <select name="adAccount" className={inputCls} required value={account} onChange={(e) => { setAccount(e.target.value); setPicked(""); }}>
+        <select name="adAccount" className={inputCls} required value={account} onChange={(e) => { setAccount(e.target.value); pick(""); }}>
           {sorted.map((a) => <option key={a.id} value={a.id}>{accountLabel(a)}{a.status === "active" ? "" : " — disabled in Meta"}</option>)}
         </select>
       </Field>
@@ -278,51 +314,106 @@ function CampaignPicker({ adAccounts, existing }: { adAccounts: AdAccountRow[]; 
         </>
       ) : (
         <div>
-          <div className="mb-1.5 text-sm font-medium text-zinc-200">Running campaigns</div>
+          <div className="mb-1.5 text-sm font-medium text-zinc-200">Campaigns in Ads Manager</div>
           {loading ? (
             <p className="rounded-lg border border-white/10 px-3 py-4 text-sm text-zinc-500">Loading campaigns from Meta…</p>
           ) : current?.error ? (
             <p role="alert" className="rounded-lg border border-red-500/20 px-3 py-4 text-sm text-red-400">{current.error}</p>
-          ) : !items || items.length === 0 ? (
-            <p className="rounded-lg border border-white/10 px-3 py-4 text-sm text-zinc-400">No active, in-review or processing campaigns in this ad account.</p>
           ) : (
-            <div role="radiogroup" aria-label="Running campaigns" className="max-h-64 space-y-1.5 overflow-y-auto pr-1">
-              {items.map((c) => {
-                const added = existing.includes(c.id);
-                const on = picked === c.id;
-                return (
+            <>
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search by campaign or Page name"
+                aria-label="Search campaigns"
+                className={inputCls + " mb-2"}
+              />
+              <div role="tablist" aria-label="Campaign status" className="mb-2 flex flex-wrap gap-1.5">
+                {FILTERS.map((f) => (
                   <button
-                    key={c.id}
+                    key={f.key}
                     type="button"
-                    role="radio"
-                    aria-checked={on}
-                    disabled={added}
-                    onClick={() => setPicked(c.id)}
+                    role="tab"
+                    aria-selected={filter === f.key}
+                    onClick={() => setFilter(f.key)}
                     className={cn(
-                      "flex w-full items-center justify-between gap-3 rounded-lg border px-3 py-2.5 text-left transition",
-                      on ? "border-brand bg-brand/10" : "border-white/10 hover:border-white/25 hover:bg-white/[.03]",
-                      added && "cursor-not-allowed opacity-50 hover:border-white/10 hover:bg-transparent",
+                      "rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset transition",
+                      filter === f.key ? "bg-brand text-white ring-brand" : "text-zinc-300 ring-white/10 hover:bg-white/5",
                     )}
                   >
-                    <span className="min-w-0">
-                      <span className="block truncate text-sm font-medium text-white">{c.name || "(no name)"}</span>
-                      <span className="block font-mono text-xs text-zinc-500">{c.id}{added ? " · already added" : ""}</span>
-                    </span>
-                    <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold ring-1 ring-inset", STATUS_CLS[c.status] ?? STATUS_CLS.IN_REVIEW)}>
-                      {STATUS_LABEL[c.status] ?? c.status}
-                    </span>
+                    {f.label} <span className="opacity-70">{counts.get(f.key) ?? 0}</span>
                   </button>
-                );
-              })}
-            </div>
+                ))}
+              </div>
+              {shown.length === 0 ? (
+                <p className="rounded-lg border border-white/10 px-3 py-4 text-sm text-zinc-400">
+                  {q ? "No campaign matches your search." : "No campaigns with this status in this ad account."}
+                </p>
+              ) : (
+                <div role="radiogroup" aria-label="Campaigns" className="max-h-64 space-y-1.5 overflow-y-auto pr-1">
+                  {shown.map((c) => {
+                    const added = existing.includes(c.id);
+                    const on = picked === c.id;
+                    return (
+                      <button
+                        key={c.id}
+                        type="button"
+                        role="radio"
+                        aria-checked={on}
+                        disabled={added}
+                        onClick={() => pick(c.id)}
+                        className={cn(
+                          "flex w-full items-center justify-between gap-3 rounded-lg border px-3 py-2.5 text-left transition",
+                          on ? "border-brand bg-brand/10" : "border-white/10 hover:border-white/25 hover:bg-white/[.03]",
+                          added && "cursor-not-allowed opacity-50 hover:border-white/10 hover:bg-transparent",
+                        )}
+                      >
+                        <span className="min-w-0">
+                          <span className="block truncate text-sm font-medium text-white">{c.name || "(no name)"}</span>
+                          <span className="block truncate text-xs text-zinc-400">
+                            {pageLabel(c) ? <>Page: {pageLabel(c)} · </> : null}
+                            <span className="font-mono text-zinc-500">{c.id}</span>
+                            {c.status === "COMPLETED" && c.endsAt ? <> · ended {fmt.date(c.endsAt)}</> : null}
+                            {added ? " · already added" : ""}
+                          </span>
+                        </span>
+                        <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold ring-1 ring-inset", STATUS_CLS[c.status] ?? STATUS_CLS.COMPLETED)}>
+                          {STATUS_LABEL[c.status] ?? c.status}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </>
           )}
           <input type="hidden" name="metaId" value={picked} />
-          <input type="hidden" name="name" value={pickedName} />
+          <input type="hidden" name="name" value={pickedItem?.name ?? ""} />
+          <input type="hidden" name="pageId" value={pickedItem?.pageId ?? ""} />
         </div>
       )}
-      <button type="button" className="text-xs font-medium text-zinc-400 underline hover:text-white" onClick={() => setManual((m) => !m)}>
-        {manual ? "Pick from the running campaigns instead" : "Type a campaign ID by hand instead"}
+      <button type="button" className="text-xs font-medium text-zinc-400 underline hover:text-white" onClick={() => { setManual((m) => !m); setClientChoice(null); }}>
+        {manual ? "Pick from the Ads Manager list instead" : "Type a campaign ID by hand instead"}
       </button>
+
+      <Field
+        label="Client"
+        hint={linked && client === linked.id
+          ? "Picked by itself: this client is linked to the campaign's Facebook Page."
+          : "The client who will see this campaign's report."}
+      >
+        <select name="client" className={inputCls} required value={client} onChange={(e) => setClientChoice(e.target.value)}>
+          {!manual && pickedItem && <option value="new">+ New client: {newClientName || suggestedClient(pickedItem)}</option>}
+          {clients.map((c) => <option key={c.id} value={c.id}>{c.name}{c.status === "paused" ? " (paused)" : ""}</option>)}
+          {(manual || !pickedItem) && clients.length === 0 && <option value="">Add a client on the Clients page first</option>}
+        </select>
+      </Field>
+      {client === "new" && !manual && pickedItem && (
+        <Field label="New client name" hint={pickedItem.pageName ? "From the campaign's Facebook Page. You can change it." : "From the campaign name. You can change it."}>
+          <input name="newClientName" className={inputCls} required maxLength={120} value={newClientName} onChange={(e) => setNewName(e.target.value)} />
+        </Field>
+      )}
     </>
   );
 }

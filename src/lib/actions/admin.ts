@@ -102,19 +102,40 @@ export async function addAdAccount(input: { metaAdAccountId: string; name: strin
 
 export async function saveCampaign(input: {
   id?: string;
+  /** A client's id, or "new" to create the client from newClientName. */
   clientId: string;
+  newClientName?: string;
+  /** Facebook Page the campaign advertises (links it to the client). */
+  pageId?: string;
   adAccountId: string;
   metaCampaignId: string;
   name: string;
 }): Promise<ActionResult> {
   const me = await admin();
-  if (!UUID.test(input.clientId)) return { ok: false, error: "Choose a client." };
+  const isNew = !input.id && input.clientId === "new";
+  if (!isNew && !UUID.test(input.clientId)) return { ok: false, error: "Choose a client." };
   if (!UUID.test(input.adAccountId)) return { ok: false, error: "Choose an ad account." };
   const metaId = normaliseCampaignId(input.metaCampaignId);
   if (!metaId) return { ok: false, error: "Campaign ID should be 6 to 25 digits (find it in Ads Manager, ID column)." };
   const name = str(input.name, 200);
+  const pageId = /^[0-9]{5,25}$/.test(str(input.pageId, 25)) ? str(input.pageId, 25) : null;
+  const newClientName = str(input.newClientName, 120);
+  if (isNew && !newClientName) return { ok: false, error: "Type a name for the new client." };
 
   const db = await createSupabaseServerClient();
+  if (isNew) {
+    const { data: created, error } = await db
+      .from("clients")
+      .insert({ name: newClientName, company: "", status: "active", meta_page_id: pageId })
+      .select("id")
+      .single();
+    if (error) return dbError(error, "A client is already linked to this Facebook Page. Choose it from the list.");
+    await audit(me.id, "client.create", "client", created.id, { meta_page_id: pageId });
+    input = { ...input, clientId: created.id as string };
+  } else if (!input.id && pageId) {
+    // Remember the Page on a client that has none yet, so it is picked by itself next time.
+    await db.from("clients").update({ meta_page_id: pageId }).eq("id", input.clientId).is("meta_page_id", null);
+  }
   if (input.id) {
     if (!UUID.test(input.id)) return { ok: false, error: "Unknown campaign." };
     // The Meta campaign ID itself never changes; add a new campaign instead.
