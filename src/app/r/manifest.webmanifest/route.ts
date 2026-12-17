@@ -4,7 +4,7 @@
 export function GET() {
   const manifest = {
     name: "Next Digital রিপোর্ট",
-    short_name: "রিপোর্ট",
+    short_name: "Next Digital",
     description: "আপনার Facebook বিজ্ঞাপনের রিপোর্ট",
     lang: "bn",
     scope: "/r/",
