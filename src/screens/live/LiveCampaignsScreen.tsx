@@ -1,8 +1,8 @@
 "use client";
 
-import { Pencil, Plus } from "lucide-react";
+import { Pencil, Plus, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState, useTransition } from "react";
-import { addAdAccount, saveCampaign } from "@/lib/actions/admin";
+import { addAdAccount, deleteCampaign, saveCampaign } from "@/lib/actions/admin";
 import { listMetaCampaigns, type MetaCampaignOption } from "@/lib/actions/meta";
 import { AdminShell } from "@/components/layout/AdminShell";
 import { Button, Card, cn, Field, inputCls, Modal, PageHeader, StatusBadge, Table, Toast, useToast } from "@/components/ui";
@@ -16,9 +16,13 @@ export function LiveCampaignsScreen({
   const [editing, setEditing] = useState<CampaignRow | null>(null);
   const [accOpen, setAccOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const [pending, start] = useTransition();
   const { toast, show } = useToast();
-  const close = () => { setOpen(false); setEditing(null); setError(null); };
+  const close = () => { setOpen(false); setEditing(null); setError(null); setConfirmDelete(false); };
+  const sortedAccounts = [...adAccounts].sort(
+    (a, b) => Number(b.status === "active") - Number(a.status === "active") || b.campaignCount - a.campaignCount,
+  );
   const closeAcc = () => { setAccOpen(false); setError(null); };
   const canAdd = clients.length > 0 && adAccounts.length > 0;
 
@@ -26,8 +30,8 @@ export function LiveCampaignsScreen({
     <AdminShell active="campaigns" adminEmail={adminEmail}>
       <PageHeader
         title="Campaigns"
-        subtitle="Facebook campaign IDs assigned to clients. Names and results come from Meta every hour."
-        action={<Button onClick={() => setOpen(true)} disabled={!canAdd}><Plus className="h-4 w-4" /> Add campaign ID</Button>}
+        subtitle="Campaigns you show to clients. Names and results update from Meta every hour."
+        action={<Button onClick={() => setOpen(true)} disabled={!canAdd}><Plus className="h-4 w-4" /> Add campaign</Button>}
       />
 
       {!canAdd && (
@@ -39,7 +43,7 @@ export function LiveCampaignsScreen({
 
       <Card>
         {campaigns.length === 0 ? (
-          <p className="py-10 text-center text-sm text-zinc-500">No campaigns yet.</p>
+          <p className="py-10 text-center text-sm text-zinc-500">No campaigns yet. Click “Add campaign” to pick one from Meta.</p>
         ) : (
           <Table head={["Campaign", "Meta campaign ID", "Ad account", "Client", "Status", "Last synced", ""]}>
             {campaigns.map((c) => (
@@ -51,7 +55,7 @@ export function LiveCampaignsScreen({
                 <td>{c.effectiveStatus === "UNKNOWN" ? <span className="text-xs text-zinc-500">Not synced</span> : <StatusBadge status={c.effectiveStatus} />}</td>
                 <td className="text-zinc-400">
                   {c.lastSyncedAt ? fmt.dateTime(c.lastSyncedAt) : "Never"}
-                  {c.lastSyncError && <span className="mt-1 block max-w-xs text-xs text-red-400" title={c.lastSyncError}>{c.lastSyncError}</span>}
+                  {c.lastSyncError && <span className="mt-1 block max-w-xs text-xs text-red-400" title={c.lastSyncError}>{friendlySyncError(c.lastSyncError)}</span>}
                 </td>
                 <td>
                   <Button variant="ghost" className="h-9 px-2.5" onClick={() => { setEditing(c); setOpen(true); }} aria-label="Edit campaign">
@@ -75,11 +79,12 @@ export function LiveCampaignsScreen({
         {adAccounts.length === 0 ? (
           <p className="py-8 text-center text-sm text-zinc-500">No ad accounts yet.</p>
         ) : (
-          <Table head={["Name", "Ad account ID", "Currency", "Campaigns"]}>
-            {adAccounts.map((a) => (
+          <Table head={["Name", "Ad account ID", "Status", "Currency", "Campaigns"]}>
+            {sortedAccounts.map((a) => (
               <tr key={a.id}>
                 <td className="text-white">{a.name || "—"}</td>
                 <td className="font-mono text-xs text-zinc-300">{a.metaAdAccountId}</td>
+                <td><StatusBadge status={a.status} /></td>
                 <td className="text-zinc-400">{a.currency}</td>
                 <td className="text-zinc-300">{a.campaignCount}</td>
               </tr>
@@ -88,7 +93,7 @@ export function LiveCampaignsScreen({
         )}
       </Card>
 
-      <Modal open={open} onClose={close} title={editing ? "Edit campaign" : "Add Facebook campaign ID"}>
+      <Modal open={open} onClose={close} title={editing ? "Edit campaign" : "Add campaign"}>
         <form
           key={editing?.id ?? "new"}
           className="space-y-4"
@@ -132,9 +137,36 @@ export function LiveCampaignsScreen({
             <CampaignPicker adAccounts={adAccounts} existing={campaigns.map((c) => c.metaCampaignId)} />
           )}
           {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
-          <div className="flex justify-end gap-2 pt-2">
-            <Button type="button" variant="ghost" onClick={close}>Cancel</Button>
-            <Button type="submit" disabled={pending}>{pending ? "Saving…" : editing ? "Save changes" : "Add campaign"}</Button>
+          {editing && confirmDelete && (
+            <div role="alert" className="rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-200">
+              Remove <b>{editing.name || editing.metaCampaignId}</b> from this site? Its saved results and all its report
+              links will be deleted, so the client can no longer open them. The campaign in Meta is not touched.
+              <div className="mt-3 flex justify-end gap-2">
+                <Button type="button" variant="ghost" onClick={() => setConfirmDelete(false)}>Keep it</Button>
+                <Button
+                  type="button"
+                  variant="danger"
+                  disabled={pending}
+                  onClick={() => start(async () => {
+                    const res = await deleteCampaign(editing.id);
+                    if (!res.ok) return setError(res.error);
+                    show("Campaign removed");
+                    close();
+                  })}
+                >
+                  {pending ? "Removing…" : "Yes, remove"}
+                </Button>
+              </div>
+            </div>
+          )}
+          <div className="flex items-center justify-between gap-2 pt-2">
+            {editing && !confirmDelete ? (
+              <Button type="button" variant="danger" onClick={() => setConfirmDelete(true)}><Trash2 className="h-4 w-4" /> Remove</Button>
+            ) : <span />}
+            <div className="flex gap-2">
+              <Button type="button" variant="ghost" onClick={close}>Cancel</Button>
+              <Button type="submit" disabled={pending || confirmDelete}>{pending ? "Saving…" : editing ? "Save changes" : "Add campaign"}</Button>
+            </div>
           </div>
         </form>
       </Modal>
@@ -174,6 +206,16 @@ export function LiveCampaignsScreen({
       <Toast message={toast} />
     </AdminShell>
   );
+}
+
+/** Meta's error text is long and technical; show a short hint instead (full text stays in the tooltip). */
+function friendlySyncError(msg: string): string {
+  if (/does not exist|missing permissions|Unsupported get request/i.test(msg))
+    return "Meta can't find this campaign ID. Check the ID, or remove it and pick the campaign from the list.";
+  if (/access token|session has expired|OAuthException/i.test(msg))
+    return "The Meta connection needs to be renewed. Open the Meta page and click Connect again.";
+  if (/rate limit|too many calls|request limit/i.test(msg)) return "Meta is busy right now. It will try again next hour.";
+  return msg.length > 140 ? msg.slice(0, 140) + "…" : msg;
 }
 
 const accountLabel = (a: AdAccountRow) => (a.name ? `${a.name} (${a.metaAdAccountId})` : a.metaAdAccountId);

@@ -76,10 +76,23 @@ const statusStyle: Record<string, string> = {
   failed: "bg-red-500/10 text-red-400 ring-red-500/20",
   expired: "bg-zinc-500/10 text-zinc-400 ring-zinc-500/20",
   running: "bg-sky-500/10 text-sky-300 ring-sky-500/20",
+  PENDING_REVIEW: "bg-sky-500/10 text-sky-300 ring-sky-500/20",
+  IN_PROCESS: "bg-sky-500/10 text-sky-300 ring-sky-500/20",
+  PREAPPROVED: "bg-sky-500/10 text-sky-300 ring-sky-500/20",
+  CAMPAIGN_PAUSED: "bg-amber-500/10 text-amber-300 ring-amber-500/20",
+  ADSET_PAUSED: "bg-amber-500/10 text-amber-300 ring-amber-500/20",
+  WITH_ISSUES: "bg-amber-500/10 text-amber-300 ring-amber-500/20",
+  DISAPPROVED: "bg-red-500/10 text-red-400 ring-red-500/20",
+  DELETED: "bg-zinc-500/10 text-zinc-400 ring-zinc-500/20",
+  disabled: "bg-zinc-500/10 text-zinc-400 ring-zinc-500/20",
+  unknown: "bg-zinc-500/10 text-zinc-400 ring-zinc-500/20",
 };
 const statusLabel: Record<string, string> = {
   ACTIVE: "Active", PAUSED: "Paused", IN_REVIEW: "In review", ARCHIVED: "Archived",
   active: "Active", paused: "Paused", success: "Success", partial: "Partial", failed: "Failed", revoked: "Revoked", expired: "Expired", running: "Running",
+  PENDING_REVIEW: "In review", IN_PROCESS: "Processing", PREAPPROVED: "Processing", CAMPAIGN_PAUSED: "Paused",
+  ADSET_PAUSED: "Paused", WITH_ISSUES: "With issues", DISAPPROVED: "Rejected", DELETED: "Deleted",
+  disabled: "Disabled", unknown: "Unknown",
 };
 
 export function StatusBadge({ status }: { status: CampaignStatus | string }) {

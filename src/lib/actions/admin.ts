@@ -136,6 +136,21 @@ export async function saveCampaign(input: {
   return done();
 }
 
+/**
+ * Removes a campaign from the platform (not from Meta). Its stored results and
+ * every report link for it go too, so old client links stop working.
+ */
+export async function deleteCampaign(id: string): Promise<ActionResult> {
+  const me = await admin();
+  if (!UUID.test(id)) return { ok: false, error: "Unknown campaign." };
+  const db = await createSupabaseServerClient();
+  const { data, error } = await db.from("campaigns").delete().eq("id", id).select("meta_campaign_id, client_id");
+  if (error) return dbError(error, "Could not remove the campaign.");
+  if (!data || data.length === 0) return { ok: false, error: "Campaign not found." };
+  await audit(me.id, "campaign.delete", "campaign", id, { meta_campaign_id: data[0].meta_campaign_id, client_id: data[0].client_id });
+  return done();
+}
+
 /* --------------------------- Report links --------------------------- */
 
 async function appUrl(): Promise<string> {
