@@ -1,6 +1,6 @@
 "use client";
 
-import { Copy, KeyRound, MessageCircle, Plus, ShieldCheck } from "lucide-react";
+import { Copy, KeyRound, MessageCircle, Plus, Share2, ShieldCheck } from "lucide-react";
 import { useState, useTransition } from "react";
 import { generateReportLink, revokeLink } from "@/lib/actions/admin";
 import { AdminShell } from "@/components/layout/AdminShell";
@@ -17,6 +17,8 @@ function clientMessage(url: string, campaignId: string): string {
     `ক্যাম্পেইন আইডি: ${campaignId}`,
     "",
     "লিংকে ক্লিক করে ক্যাম্পেইন আইডিটি লিখুন। আপনার খরচ, মেসেজ, রিচ, এনগেজমেন্ট, শুরু ও শেষের তারিখ আর বাজেট সব দেখতে পাবেন।",
+    "",
+    "রিপোর্ট খোলার পর \"অ্যাপ হিসেবে ইনস্টল করুন\" চাপলে ফোনের হোম স্ক্রিনে রেখে দিতে পারবেন।",
   ].join("\n");
 }
 
@@ -40,6 +42,15 @@ export function LiveReportLinksScreen({
   const copy = async (text: string) => {
     try { await navigator.clipboard.writeText(text); show("কপি হয়েছে"); }
     catch { show("কপি করা যায়নি। লিংকটি সিলেক্ট করে নিজে কপি করুন।"); }
+  };
+
+  // On phones: open the phone's own share sheet (WhatsApp, Messenger, SMS…).
+  const share = async (text: string) => {
+    if (typeof navigator.share === "function") {
+      try { await navigator.share({ text }); } catch { /* closed by the user */ }
+    } else {
+      await copy(text);
+    }
   };
 
   return (
@@ -159,6 +170,9 @@ export function LiveReportLinksScreen({
               <span className="font-mono text-white">{created.metaCampaignId}</span> দুটোই থাকবে।
             </p>
             <div className="flex flex-wrap justify-end gap-2">
+              <Button variant="secondary" className="sm:hidden" onClick={() => share(clientMessage(created.url, created.metaCampaignId))}>
+                <Share2 className="h-4 w-4" /> অন্য অ্যাপে শেয়ার
+              </Button>
               <Button variant="secondary" onClick={() => copy(created.url)}><Copy className="h-4 w-4" /> লিংক কপি</Button>
               <Button variant="secondary" onClick={() => copy(clientMessage(created.url, created.metaCampaignId))}>
                 <Copy className="h-4 w-4" /> পুরো মেসেজ কপি

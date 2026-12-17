@@ -204,7 +204,7 @@ export function ReportView({ data, banner = false }: { data: ReportData; banner?
     <ClientShell
       banner={banner}
       footerContacts={false}
-      right={<div className="flex items-center gap-3"><span className="hidden items-center gap-1.5 text-xs text-zinc-400 sm:inline-flex"><Clock className="h-3.5 w-3.5" /> {updated}</span><InstallAppButton /></div>}
+      right={<span className="hidden items-center gap-1.5 text-xs text-zinc-400 sm:inline-flex"><Clock className="h-3.5 w-3.5" /> {updated}</span>}
     >
       <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
         <div>
@@ -232,6 +232,8 @@ export function ReportView({ data, banner = false }: { data: ReportData; banner?
           </div>
         )}
       </div>
+
+      <InstallAppButton variant="card" className="mt-6" />
 
       <CampaignDetails campaign={campaign} totalSpend={totalSpend} today={today} />
 
