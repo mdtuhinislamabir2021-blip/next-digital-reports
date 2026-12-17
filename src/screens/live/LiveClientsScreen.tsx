@@ -21,24 +21,24 @@ export function LiveClientsScreen({ clients, adminEmail }: { clients: ClientRow[
   return (
     <AdminShell active="clients" adminEmail={adminEmail}>
       <PageHeader
-        title="Clients"
-        subtitle="Each client can have several campaigns and report links."
-        action={<Button onClick={() => setOpen(true)}><Plus className="h-4 w-4" /> Add client</Button>}
+        title="ক্লায়েন্ট"
+        subtitle="প্রতিটি ক্লায়েন্টের একাধিক ক্যাম্পেইন আর রিপোর্ট লিংক থাকতে পারে।"
+        action={<Button onClick={() => setOpen(true)}><Plus className="h-4 w-4" /> নতুন ক্লায়েন্ট</Button>}
       />
       <Card>
         {clients.length === 0 ? (
           <div className="py-12 text-center">
-            <p className="text-zinc-300">No clients yet.</p>
-            <p className="mt-1 text-sm text-zinc-500">Add your first client, then assign their Facebook campaign IDs.</p>
-            <Button className="mt-5" onClick={() => setOpen(true)}><Plus className="h-4 w-4" /> Add client</Button>
+            <p className="text-zinc-300">এখনো কোনো ক্লায়েন্ট নেই।</p>
+            <p className="mt-1 text-sm text-zinc-500">প্রথমে ক্লায়েন্ট যোগ করুন, তারপর তার Facebook ক্যাম্পেইন আইডি যুক্ত করুন।</p>
+            <Button className="mt-5" onClick={() => setOpen(true)}><Plus className="h-4 w-4" /> নতুন ক্লায়েন্ট</Button>
           </div>
         ) : (
           <>
             <div className="relative mb-2 max-w-xs">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
-              <input className={inputCls + " pl-9"} placeholder="Search clients" value={q} onChange={(e) => setQ(e.target.value)} />
+              <input className={inputCls + " pl-9"} placeholder="ক্লায়েন্ট খুঁজুন" value={q} onChange={(e) => setQ(e.target.value)} />
             </div>
-            <Table head={["Client", "Contact", "Campaigns", "Active links", "Status", "Added", ""]}>
+            <Table head={["ক্লায়েন্ট", "যোগাযোগ", "ক্যাম্পেইন", "চালু লিংক", "অবস্থা", "যোগ করা হয়েছে", ""]}>
               {list.map((c) => (
                 <tr key={c.id}>
                   <td>
@@ -58,19 +58,19 @@ export function LiveClientsScreen({ clients, adminEmail }: { clients: ClientRow[
                   <td><StatusBadge status={c.status} /></td>
                   <td className="text-zinc-400">{fmt.date(c.createdAt)}</td>
                   <td>
-                    <Button variant="ghost" className="h-9 px-2.5" onClick={() => { setEditing(c); setOpen(true); }} aria-label={`Edit ${c.name}`}>
+                    <Button variant="ghost" className="h-9 px-2.5" onClick={() => { setEditing(c); setOpen(true); }} aria-label={`${c.name} এডিট করুন`}>
                       <Pencil className="h-4 w-4" />
                     </Button>
                   </td>
                 </tr>
               ))}
             </Table>
-            {list.length === 0 && <p className="py-10 text-center text-sm text-zinc-500">No clients match “{q}”.</p>}
+            {list.length === 0 && <p className="py-10 text-center text-sm text-zinc-500">“{q}” নামে কোনো ক্লায়েন্ট পাওয়া যায়নি।</p>}
           </>
         )}
       </Card>
 
-      <Modal open={open} onClose={close} title={editing ? "Edit client" : "Add client"}>
+      <Modal open={open} onClose={close} title={editing ? "ক্লায়েন্ট এডিট করুন" : "নতুন ক্লায়েন্ট"}>
         <form
           key={editing?.id ?? "new"}
           className="space-y-4"
@@ -86,24 +86,24 @@ export function LiveClientsScreen({ clients, adminEmail }: { clients: ClientRow[
                 status: String(f.get("status") ?? "active"),
               });
               if (!res.ok) return setError(res.error);
-              show(editing ? "Client updated" : "Client added");
+              show(editing ? "ক্লায়েন্ট আপডেট হয়েছে" : "ক্লায়েন্ট যোগ হয়েছে");
               close();
             });
           }}
         >
-          <Field label="Client name"><input name="name" className={inputCls} required maxLength={120} placeholder="e.g. Aurora Skincare" defaultValue={editing?.name} /></Field>
-          <Field label="Company"><input name="company" className={inputCls} maxLength={160} placeholder="Legal or brand name" defaultValue={editing?.company} /></Field>
-          <Field label="Contact email" hint="For your records. Clients never need an account."><input name="email" type="email" className={inputCls} maxLength={254} placeholder="client@company.com" defaultValue={editing?.contactEmail ?? ""} /></Field>
-          <Field label="Status" hint="Pausing a client blocks all of their report links immediately.">
+          <Field label="ক্লায়েন্টের নাম"><input name="name" className={inputCls} required maxLength={120} placeholder="যেমন Aurora Skincare" defaultValue={editing?.name} /></Field>
+          <Field label="কোম্পানি"><input name="company" className={inputCls} maxLength={160} placeholder="ব্যবসা বা ব্র্যান্ডের নাম" defaultValue={editing?.company} /></Field>
+          <Field label="যোগাযোগের ইমেইল" hint="শুধু আপনার রেকর্ডের জন্য। ক্লায়েন্টের কোনো অ্যাকাউন্ট লাগে না।"><input name="email" type="email" className={inputCls} maxLength={254} placeholder="client@company.com" defaultValue={editing?.contactEmail ?? ""} /></Field>
+          <Field label="অবস্থা" hint="ক্লায়েন্ট বিরতিতে রাখলে তার সব রিপোর্ট লিংক সাথে সাথে বন্ধ হয়ে যায়।">
             <select name="status" className={inputCls} defaultValue={editing?.status ?? "active"}>
-              <option value="active">Active</option>
-              <option value="paused">Paused</option>
+              <option value="active">চালু</option>
+              <option value="paused">বিরতিতে</option>
             </select>
           </Field>
           {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
           <div className="flex justify-end gap-2 pt-2">
-            <Button type="button" variant="ghost" onClick={close}>Cancel</Button>
-            <Button type="submit" disabled={pending}>{pending ? "Saving…" : editing ? "Save changes" : "Add client"}</Button>
+            <Button type="button" variant="ghost" onClick={close}>বাতিল</Button>
+            <Button type="submit" disabled={pending}>{pending ? "সেভ হচ্ছে…" : editing ? "সেভ করুন" : "ক্লায়েন্ট যোগ করুন"}</Button>
           </div>
         </form>
       </Modal>

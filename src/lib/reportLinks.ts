@@ -35,7 +35,7 @@ export async function createReportLink(input: {
   const token = generateReportToken();
   const expires = input.expiresAt ? new Date(input.expiresAt) : null;
   if (expires && (Number.isNaN(expires.getTime()) || expires.getTime() <= Date.now())) {
-    throw new Error("Expiry date must be in the future.");
+    throw new Error("মেয়াদের তারিখ ভবিষ্যতের হতে হবে।");
   }
   const { data, error } = await supabase
     .from("report_links")
@@ -43,13 +43,13 @@ export async function createReportLink(input: {
       campaign_id: input.campaignId,
       token_hash: hashReportToken(token),
       token_hint: tokenHint(token),
-      label: input.label.trim().slice(0, 120) || "Client report",
+      label: input.label.trim().slice(0, 120) || "ক্লায়েন্ট রিপোর্ট",
       expires_at: expires?.toISOString() ?? null,
       created_by: input.adminId,
     })
     .select("id")
     .single();
-  if (error || !data) throw new Error("Could not create the report link.");
+  if (error || !data) throw new Error("রিপোর্ট লিংক তৈরি করা যায়নি।");
   await supabase.from("audit_log").insert({
     admin_id: input.adminId,
     action: "report_link.create",
@@ -68,7 +68,7 @@ export async function revokeReportLink(adminId: string, linkId: string): Promise
     .update({ revoked_at: new Date().toISOString(), revoked_by: adminId })
     .eq("id", linkId)
     .is("revoked_at", null);
-  if (error) throw new Error("Could not revoke the report link.");
+  if (error) throw new Error("রিপোর্ট লিংক বাতিল করা যায়নি।");
   await supabase.from("audit_log").insert({
     admin_id: adminId,
     action: "report_link.revoke",
@@ -84,7 +84,7 @@ export async function setReportLinkExpiry(adminId: string, linkId: string, expir
     .from("report_links")
     .update({ expires_at: expiresAt ? new Date(expiresAt).toISOString() : null })
     .eq("id", linkId);
-  if (error) throw new Error("Could not update the expiry date.");
+  if (error) throw new Error("মেয়াদের তারিখ আপডেট করা যায়নি।");
   await supabase.from("audit_log").insert({
     admin_id: adminId,
     action: "report_link.set_expiry",

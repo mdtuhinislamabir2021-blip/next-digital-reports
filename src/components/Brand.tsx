@@ -26,7 +26,7 @@ const btn = "inline-flex h-11 items-center justify-center gap-2 rounded-lg px-4 
 
 /** WhatsApp / Messenger / Facebook Page buttons. Renders nothing if none are set. */
 export function ContactButtons({ context, className }: { context?: string; className?: string }) {
-  const wa = whatsappLink(context ? `Hi ${BRAND.name}, I have a question about ${context}.` : `Hi ${BRAND.name}!`);
+  const wa = whatsappLink(context ? `হ্যালো ${BRAND.name}, ${context} নিয়ে আমার একটা প্রশ্ন আছে।` : `হ্যালো ${BRAND.name}!`);
   const ms = messengerLink();
   const fb = facebookLink();
   if (!wa && !ms && !fb) return null;
@@ -34,7 +34,7 @@ export function ContactButtons({ context, className }: { context?: string; class
     <div className={"flex flex-wrap gap-2 " + (className ?? "")}>
       {wa && (
         <a href={wa} target="_blank" rel="noopener noreferrer" className={btn + " bg-brand text-white shadow-[0_8px_24px_-8px_rgba(227,6,19,.6)] hover:bg-brand-600"}>
-          <WhatsAppIcon className="h-4 w-4" /> WhatsApp us
+          <WhatsAppIcon className="h-4 w-4" /> WhatsApp-এ মেসেজ দিন
         </a>
       )}
       {ms && (
@@ -44,7 +44,7 @@ export function ContactButtons({ context, className }: { context?: string; class
       )}
       {fb && (
         <a href={fb} target="_blank" rel="noopener noreferrer" className={btn + " bg-white/[.06] text-white ring-1 ring-white/10 hover:bg-white/10"}>
-          <FacebookIcon className="h-4 w-4" /> Our Facebook Page
+          <FacebookIcon className="h-4 w-4" /> আমাদের Facebook পেজ
         </a>
       )}
     </div>
@@ -76,7 +76,7 @@ export function BrandFooter() {
           <p className="text-sm font-bold text-white">
             Next <span className="text-brand">Digital</span> · <span className="font-medium text-zinc-400">{BRAND.tagline}</span>
           </p>
-          <p className="mt-1 text-xs text-zinc-500">{BRAND.messages[1]} Data source: Meta Ads.</p>
+          <p className="mt-1 text-xs text-zinc-500">{BRAND.messages[1]} তথ্যের উৎস: Meta Ads।</p>
         </div>
         <ContactButtons />
       </div>

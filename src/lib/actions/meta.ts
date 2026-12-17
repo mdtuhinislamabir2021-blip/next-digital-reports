@@ -33,14 +33,14 @@ async function siteOrigin(): Promise<string> {
 
 function functionsUrl(name: string): string {
   const cfg = supabasePublicConfig();
-  if (!cfg) throw new Error("Supabase is not configured.");
+  if (!cfg) throw new Error("Supabase সেটআপ করা নেই।");
   return `${cfg.url.replace(/\/+$/, "")}/functions/v1/${name}`;
 }
 
 /** Starts "Connect with Facebook": a one-time state, then off to Meta's login. */
 export async function connectMeta(): Promise<void> {
   const me = await requireAdmin();
-  if (!me) throw new Error("Supabase is not configured.");
+  if (!me) throw new Error("Supabase সেটআপ করা নেই।");
   const db = await createSupabaseServerClient();
   const { data, error } = await db.rpc("meta_oauth_begin", { p_return_to: await siteOrigin() });
   if (error || typeof data !== "string") {
@@ -53,12 +53,12 @@ export async function connectMeta(): Promise<void> {
 /** Runs a sync now, as this admin. The function checks the admin again. */
 export async function syncMetaNow(): Promise<SyncResult> {
   const me = await requireAdmin();
-  if (!me) return { ok: false, error: "Supabase is not configured." };
+  if (!me) return { ok: false, error: "Supabase সেটআপ করা নেই।" };
   const cfg = supabasePublicConfig()!;
   const db = await createSupabaseServerClient();
   const { data } = await db.auth.getSession();
   const accessToken = data.session?.access_token;
-  if (!accessToken) return { ok: false, error: "Your login has expired. Please sign in again." };
+  if (!accessToken) return { ok: false, error: "আপনার লগইনের মেয়াদ শেষ। আবার লগইন করুন।" };
 
   let res: Response;
   try {
@@ -70,20 +70,20 @@ export async function syncMetaNow(): Promise<SyncResult> {
     });
   } catch (e) {
     console.error("[meta sync]", e);
-    return { ok: false, error: "Could not reach the sync service. Please try again." };
+    return { ok: false, error: "সিঙ্ক সার্ভিসে পৌঁছানো যায়নি। আবার চেষ্টা করুন।" };
   }
   const body = (await res.json().catch(() => ({}))) as {
     ok?: boolean; status?: string; synced?: number; total?: number; error?: string;
   };
   revalidatePath("/admin", "layout");
-  if (res.status === 409) return { ok: false, error: "Meta is not connected yet. Connect Facebook first." };
+  if (res.status === 409) return { ok: false, error: "Meta এখনো সংযুক্ত হয়নি। আগে Facebook সংযোগ করুন।" };
   if (!res.ok || body.status === undefined) {
-    return { ok: false, error: body.error ? `Sync failed: ${body.error}` : "Sync failed. Please try again." };
+    return { ok: false, error: body.error ? `সিঙ্ক ব্যর্থ: ${body.error}` : "সিঙ্ক ব্যর্থ হয়েছে। আবার চেষ্টা করুন।" };
   }
-  const msg = `${body.synced ?? 0} of ${body.total ?? 0} campaigns updated.`;
-  if (body.status === "success") return { ok: true, message: `Sync finished. ${msg}` };
-  if (body.status === "partial") return { ok: true, message: `Sync finished with problems. ${msg} See the campaign list for details.` };
-  return { ok: false, error: `Sync failed. ${msg} See the campaign list for details.` };
+  const msg = `${body.total ?? 0}টির মধ্যে ${body.synced ?? 0}টি ক্যাম্পেইন আপডেট হয়েছে।`;
+  if (body.status === "success") return { ok: true, message: `সিঙ্ক শেষ। ${msg}` };
+  if (body.status === "partial") return { ok: true, message: `সিঙ্ক শেষ, তবে কিছু সমস্যা আছে। ${msg} বিস্তারিত ক্যাম্পেইন তালিকায় দেখুন।` };
+  return { ok: false, error: `সিঙ্ক ব্যর্থ। ${msg} বিস্তারিত ক্যাম্পেইন তালিকায় দেখুন।` };
 }
 
 export interface MetaCampaignOption {
@@ -100,13 +100,13 @@ export type CampaignListResult = { ok: true; campaigns: MetaCampaignOption[] } |
 /** Campaigns in one ad account, straight from Meta (via the meta-campaigns function). */
 export async function listMetaCampaigns(adAccountId: string): Promise<CampaignListResult> {
   const me = await requireAdmin();
-  if (!me) return { ok: false, error: "Supabase is not configured." };
-  if (!/^[0-9a-f-]{36}$/i.test(adAccountId)) return { ok: false, error: "Choose an ad account." };
+  if (!me) return { ok: false, error: "Supabase সেটআপ করা নেই।" };
+  if (!/^[0-9a-f-]{36}$/i.test(adAccountId)) return { ok: false, error: "একটি অ্যাড অ্যাকাউন্ট বেছে নিন।" };
   const cfg = supabasePublicConfig()!;
   const db = await createSupabaseServerClient();
   const { data } = await db.auth.getSession();
   const accessToken = data.session?.access_token;
-  if (!accessToken) return { ok: false, error: "Your login has expired. Please sign in again." };
+  if (!accessToken) return { ok: false, error: "আপনার লগইনের মেয়াদ শেষ। আবার লগইন করুন।" };
   try {
     const res = await fetch(functionsUrl("meta-campaigns"), {
       method: "POST",
@@ -115,10 +115,10 @@ export async function listMetaCampaigns(adAccountId: string): Promise<CampaignLi
       cache: "no-store",
     });
     const body = (await res.json().catch(() => ({}))) as { campaigns?: MetaCampaignOption[]; error?: string };
-    if (!res.ok || !Array.isArray(body.campaigns)) return { ok: false, error: body.error ?? "Could not load campaigns from Meta." };
+    if (!res.ok || !Array.isArray(body.campaigns)) return { ok: false, error: body.error ?? "Meta থেকে ক্যাম্পেইন আনা যায়নি।" };
     return { ok: true, campaigns: body.campaigns };
   } catch (e) {
     console.error("[meta campaigns]", e);
-    return { ok: false, error: "Could not reach Meta. Please try again." };
+    return { ok: false, error: "Meta-তে পৌঁছানো যায়নি। আবার চেষ্টা করুন।" };
   }
 }

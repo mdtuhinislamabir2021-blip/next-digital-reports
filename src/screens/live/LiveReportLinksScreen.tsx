@@ -11,12 +11,12 @@ import { fmt } from "@/lib/metrics";
 /** The message the client gets. The link sits on its own line so WhatsApp makes it clickable. */
 function clientMessage(url: string, campaignId: string): string {
   return [
-    "Hello! Here is your Facebook ad campaign report from Next Digital.",
+    "আসসালামু আলাইকুম! Next Digital থেকে আপনার Facebook বিজ্ঞাপন ক্যাম্পেইনের রিপোর্ট।",
     "",
-    `Report link: ${url}`,
-    `Campaign ID: ${campaignId}`,
+    `রিপোর্ট লিংক: ${url}`,
+    `ক্যাম্পেইন আইডি: ${campaignId}`,
     "",
-    "Open the link and enter the Campaign ID. You will see your spend, messages, reach, engagement, start and end dates and budget.",
+    "লিংকে ক্লিক করে ক্যাম্পেইন আইডিটি লিখুন। আপনার খরচ, মেসেজ, রিচ, এনগেজমেন্ট, শুরু ও শেষের তারিখ আর বাজেট সব দেখতে পাবেন।",
   ].join("\n");
 }
 
@@ -38,33 +38,33 @@ export function LiveReportLinksScreen({
   const { toast, show } = useToast();
 
   const copy = async (text: string) => {
-    try { await navigator.clipboard.writeText(text); show("Copied"); }
-    catch { show("Copy blocked. Select the link and copy it manually."); }
+    try { await navigator.clipboard.writeText(text); show("কপি হয়েছে"); }
+    catch { show("কপি করা যায়নি। লিংকটি সিলেক্ট করে নিজে কপি করুন।"); }
   };
 
   return (
     <AdminShell active="links" adminEmail={adminEmail}>
       <PageHeader
-        title="Report links"
-        subtitle="Each link unlocks one campaign, and only after the client enters its campaign ID."
-        action={<Button onClick={() => setOpen(true)} disabled={campaigns.length === 0}><Plus className="h-4 w-4" /> Generate link</Button>}
+        title="রিপোর্ট লিংক"
+        subtitle="প্রতিটি লিংকে একটি ক্যাম্পেইন দেখা যায়, আর ক্লায়েন্টকে সেই ক্যাম্পেইনের আইডি দিতে হয়।"
+        action={<Button onClick={() => setOpen(true)} disabled={campaigns.length === 0}><Plus className="h-4 w-4" /> নতুন লিংক তৈরি করুন</Button>}
       />
 
       <div className="mb-4 flex items-start gap-3 rounded-xl border border-white/[.07] bg-ink-800 p-4 text-sm text-zinc-400">
         <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-brand" />
         <p>
-          Links use a random 256-bit token. Only its hash is stored, so the full link is shown once when you create it.
-          Revoking blocks a link immediately and can&apos;t be undone. Pausing a client blocks all their links.
+          প্রতিটি লিংক নিরাপদ র‍্যান্ডম কোড দিয়ে তৈরি। পুরো লিংক শুধু তৈরির সময় একবার দেখানো হয়।
+          বাতিল করলে লিংক সাথে সাথে বন্ধ হয়, আর ফেরানো যায় না। ক্লায়েন্ট বিরতিতে রাখলে তার সব লিংক বন্ধ থাকে।
         </p>
       </div>
 
       <Card>
         {links.length === 0 ? (
           <p className="py-10 text-center text-sm text-zinc-500">
-            {campaigns.length === 0 ? "Add a campaign first, then generate its report link." : "No report links yet."}
+            {campaigns.length === 0 ? "আগে একটি ক্যাম্পেইন যোগ করুন, তারপর তার রিপোর্ট লিংক তৈরি করুন।" : "এখনো কোনো রিপোর্ট লিংক নেই।"}
           </p>
         ) : (
-          <Table head={["Label", "Campaign", "Views", "Expires", "Status", ""]}>
+          <Table head={["নাম", "ক্যাম্পেইন", "দেখা হয়েছে", "মেয়াদ", "অবস্থা", ""]}>
             {[...links].sort((a, b) => Number(linkStatus(a) !== "active") - Number(linkStatus(b) !== "active")).map((l) => {
               const status = linkStatus(l);
               return (
@@ -75,18 +75,18 @@ export function LiveReportLinksScreen({
                   </td>
                   <td>
                     <div className="text-zinc-300">{l.campaignName || <span className="font-mono text-xs">{l.metaCampaignId}</span>}</div>
-                    <div className="text-xs text-zinc-500">{l.clientName} · <span className="font-mono">ID {l.metaCampaignId}</span></div>
+                    <div className="text-xs text-zinc-500">{l.clientName} · <span className="font-mono">আইডি {l.metaCampaignId}</span></div>
                   </td>
                   <td className="text-zinc-300">
                     {l.viewCount}
-                    {l.lastViewedAt && <div className="text-xs text-zinc-500">last {fmt.dateTime(l.lastViewedAt)}</div>}
+                    {l.lastViewedAt && <div className="text-xs text-zinc-500">শেষ দেখা {fmt.dateTime(l.lastViewedAt)}</div>}
                   </td>
-                  <td className="text-zinc-400">{l.expiresAt ? fmt.date(l.expiresAt) : "Never"}</td>
+                  <td className="text-zinc-400">{l.expiresAt ? fmt.date(l.expiresAt) : "মেয়াদ নেই"}</td>
                   <td><StatusBadge status={status} /></td>
                   <td>
                     {!l.revokedAt && (
                       <div className="flex justify-end">
-                        <Button variant="danger" className="h-9 px-3" onClick={() => { setError(null); setConfirmRevoke(l); }}>Revoke</Button>
+                        <Button variant="danger" className="h-9 px-3" onClick={() => { setError(null); setConfirmRevoke(l); }}>বাতিল করুন</Button>
                       </div>
                     )}
                   </td>
@@ -97,7 +97,7 @@ export function LiveReportLinksScreen({
         )}
       </Card>
 
-      <Modal open={open} onClose={() => { setOpen(false); setError(null); }} title="Generate client report link">
+      <Modal open={open} onClose={() => { setOpen(false); setError(null); }} title="ক্লায়েন্টের রিপোর্ট লিংক তৈরি">
         <form
           className="space-y-4"
           onSubmit={(e) => {
@@ -108,7 +108,7 @@ export function LiveReportLinksScreen({
             const expiresAt = day ? new Date(`${day}T23:59:59`).toISOString() : null;
             start(async () => {
               const res = await generateReportLink({ campaignId: String(f.get("campaign") ?? ""), label: String(f.get("label") ?? ""), expiresAt });
-              if (!res.ok || !res.data) return setError(res.ok ? "Could not create the link." : res.error);
+              if (!res.ok || !res.data) return setError(res.ok ? "লিংক তৈরি করা যায়নি।" : res.error);
               setOpen(false);
               setError(null);
               setCreated(res.data);
@@ -116,17 +116,17 @@ export function LiveReportLinksScreen({
           }}
         >
           <Field
-            label="Campaign"
+            label="ক্যাম্পেইন"
             hint={campaigns.length <= 1
-              ? "Only campaigns you have added show here. Add more with the button below."
-              : `${campaigns.length} campaigns. Only campaigns you have added show here.`}
+              ? "শুধু আপনার যোগ করা ক্যাম্পেইন এখানে দেখা যায়। নিচের বাটন দিয়ে আরো যোগ করুন।"
+              : `${campaigns.length}টি ক্যাম্পেইন। শুধু আপনার যোগ করা ক্যাম্পেইন এখানে দেখা যায়।`}
           >
             <select name="campaign" className={inputCls} required defaultValue="">
-              <option value="" disabled>Choose a client and campaign…</option>
+              <option value="" disabled>ক্লায়েন্ট আর ক্যাম্পেইন বেছে নিন…</option>
               {Array.from(new Set(campaigns.map((c) => c.clientName))).sort((a, b) => a.localeCompare(b)).map((client) => (
                 <optgroup key={client} label={client}>
                   {campaigns.filter((c) => c.clientName === client).map((c) => (
-                    <option key={c.id} value={c.id}>{c.name || c.metaCampaignId} · ID {c.metaCampaignId}</option>
+                    <option key={c.id} value={c.id}>{c.name || c.metaCampaignId} · আইডি {c.metaCampaignId}</option>
                   ))}
                 </optgroup>
               ))}
@@ -136,32 +136,32 @@ export function LiveReportLinksScreen({
             href="/admin/campaigns#add"
             className="flex items-center gap-2 rounded-lg border border-dashed border-brand/40 bg-brand/[.06] px-3 py-2.5 text-sm font-semibold text-white hover:bg-brand/10"
           >
-            <Plus className="h-4 w-4 text-brand" /> Add another client or campaign
+            <Plus className="h-4 w-4 text-brand" /> নতুন ক্লায়েন্ট বা ক্যাম্পেইন যোগ করুন
           </a>
-          <Field label="Label" hint="For your reference, e.g. who receives it."><input name="label" className={inputCls} maxLength={120} placeholder="Aurora — marketing manager" /></Field>
-          <Field label="Expires (optional)" hint="The link stops working after this day."><input name="expires" type="date" className={inputCls} /></Field>
+          <Field label="নাম (ঐচ্ছিক)" hint="আপনার চেনার জন্য, যেমন কাকে পাঠাচ্ছেন।"><input name="label" className={inputCls} maxLength={120} placeholder="যেমন Hair Life, মালিক" /></Field>
+          <Field label="মেয়াদ শেষের তারিখ (ঐচ্ছিক)" hint="এই দিনের পর লিংকটি আর কাজ করবে না।"><input name="expires" type="date" className={inputCls} /></Field>
           {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
           <div className="flex justify-end gap-2 pt-2">
-            <Button type="button" variant="ghost" onClick={() => setOpen(false)}>Cancel</Button>
-            <Button type="submit" disabled={pending}><KeyRound className="h-4 w-4" /> {pending ? "Generating…" : "Generate"}</Button>
+            <Button type="button" variant="ghost" onClick={() => setOpen(false)}>বাতিল</Button>
+            <Button type="submit" disabled={pending}><KeyRound className="h-4 w-4" /> {pending ? "তৈরি হচ্ছে…" : "লিংক তৈরি করুন"}</Button>
           </div>
         </form>
       </Modal>
 
-      <Modal open={!!created} onClose={() => setCreated(null)} title="Link created">
+      <Modal open={!!created} onClose={() => setCreated(null)} title="লিংক তৈরি হয়েছে">
         {created && (
           <div className="space-y-4">
-            <p className="text-sm text-zinc-400">Copy it now. For security the full link is never shown again.</p>
+            <p className="text-sm text-zinc-400">এখনই পাঠিয়ে দিন। নিরাপত্তার জন্য পুরো লিংক আর দেখানো হবে না।</p>
             <div className="break-all rounded-lg border border-white/10 bg-ink-900 p-3 font-mono text-sm text-white">{created.url}</div>
             <p className="text-sm text-zinc-400">
-              Press <span className="font-semibold text-white">Send on WhatsApp</span>, pick the client&apos;s chat and press Send.
-              The message has the link and their campaign ID{" "}
-              <span className="font-mono text-white">{created.metaCampaignId}</span>.
+              <span className="font-semibold text-white">WhatsApp-এ পাঠান</span> চাপুন, ক্লায়েন্টের চ্যাট বেছে Send চাপুন।
+              মেসেজে লিংক আর ক্যাম্পেইন আইডি{" "}
+              <span className="font-mono text-white">{created.metaCampaignId}</span> দুটোই থাকবে।
             </p>
             <div className="flex flex-wrap justify-end gap-2">
-              <Button variant="secondary" onClick={() => copy(created.url)}><Copy className="h-4 w-4" /> Copy link</Button>
+              <Button variant="secondary" onClick={() => copy(created.url)}><Copy className="h-4 w-4" /> লিংক কপি</Button>
               <Button variant="secondary" onClick={() => copy(clientMessage(created.url, created.metaCampaignId))}>
-                <Copy className="h-4 w-4" /> Copy message for client
+                <Copy className="h-4 w-4" /> পুরো মেসেজ কপি
               </Button>
               <a
                 href={`https://api.whatsapp.com/send?text=${encodeURIComponent(clientMessage(created.url, created.metaCampaignId))}`}
@@ -169,20 +169,20 @@ export function LiveReportLinksScreen({
                 rel="noopener noreferrer"
                 className="inline-flex h-10 items-center gap-2 rounded-lg bg-[#25D366] px-4 text-sm font-semibold text-black hover:brightness-95"
               >
-                <MessageCircle className="h-4 w-4" /> Send on WhatsApp
+                <MessageCircle className="h-4 w-4" /> WhatsApp-এ পাঠান
               </a>
             </div>
           </div>
         )}
       </Modal>
 
-      <Modal open={!!confirmRevoke} onClose={() => setConfirmRevoke(null)} title="Revoke this link?">
+      <Modal open={!!confirmRevoke} onClose={() => setConfirmRevoke(null)} title="লিংকটি বাতিল করবেন?">
         <p className="text-sm text-zinc-400">
-          “{confirmRevoke?.label}” will stop working immediately. This can&apos;t be undone; you can generate a new link later.
+          “{confirmRevoke?.label}” সাথে সাথে বন্ধ হয়ে যাবে। এটা আর ফেরানো যাবে না, তবে পরে নতুন লিংক তৈরি করতে পারবেন।
         </p>
         {error && <p role="alert" className="mt-3 text-sm text-red-400">{error}</p>}
         <div className="mt-6 flex justify-end gap-2">
-          <Button variant="ghost" onClick={() => setConfirmRevoke(null)}>Cancel</Button>
+          <Button variant="ghost" onClick={() => setConfirmRevoke(null)}>না, রাখুন</Button>
           <Button
             disabled={pending}
             onClick={() => {
@@ -192,11 +192,11 @@ export function LiveReportLinksScreen({
                 const res = await revokeLink(target.id);
                 if (!res.ok) return setError(res.error);
                 setConfirmRevoke(null);
-                show("Link revoked");
+                show("লিংক বাতিল হয়েছে");
               });
             }}
           >
-            {pending ? "Revoking…" : "Revoke link"}
+            {pending ? "বাতিল হচ্ছে…" : "হ্যাঁ, বাতিল করুন"}
           </Button>
         </div>
       </Modal>

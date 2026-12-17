@@ -94,12 +94,12 @@ const statusStyle: Record<string, string> = {
   OFF: "bg-zinc-500/10 text-zinc-400 ring-zinc-500/20",
 };
 const statusLabel: Record<string, string> = {
-  ACTIVE: "Active", PAUSED: "Paused", IN_REVIEW: "In review", ARCHIVED: "Archived",
-  active: "Active", paused: "Paused", success: "Success", partial: "Partial", failed: "Failed", revoked: "Revoked", expired: "Expired", running: "Running",
-  PENDING_REVIEW: "In review", IN_PROCESS: "Processing", PREAPPROVED: "Processing", CAMPAIGN_PAUSED: "Paused",
-  ADSET_PAUSED: "Paused", WITH_ISSUES: "With issues", DISAPPROVED: "Rejected", DELETED: "Deleted",
-  disabled: "Disabled", unknown: "Unknown",
-  PROCESSING: "Processing", COMPLETED: "Completed", REJECTED: "Rejected", ERROR: "Error", OFF: "Off",
+  ACTIVE: "চালু", PAUSED: "বিরতিতে", IN_REVIEW: "রিভিউ চলছে", ARCHIVED: "আর্কাইভ",
+  active: "চালু", paused: "বিরতিতে", success: "সফল", partial: "আংশিক", failed: "ব্যর্থ", revoked: "বাতিল", expired: "মেয়াদ শেষ", running: "চলছে",
+  PENDING_REVIEW: "রিভিউ চলছে", IN_PROCESS: "প্রস্তুত হচ্ছে", PREAPPROVED: "প্রস্তুত হচ্ছে", CAMPAIGN_PAUSED: "বিরতিতে",
+  ADSET_PAUSED: "বিরতিতে", WITH_ISSUES: "সমস্যা আছে", DISAPPROVED: "বাতিল (Meta)", DELETED: "মুছে ফেলা",
+  disabled: "বন্ধ", unknown: "অজানা",
+  PROCESSING: "প্রস্তুত হচ্ছে", COMPLETED: "শেষ হয়েছে", REJECTED: "বাতিল (Meta)", ERROR: "সমস্যা", OFF: "বন্ধ",
 };
 
 export function StatusBadge({ status }: { status: CampaignStatus | string }) {
@@ -119,7 +119,7 @@ export function StatusBadge({ status }: { status: CampaignStatus | string }) {
 export function PrototypeBanner() {
   return (
     <div className="flex items-center justify-center gap-2 bg-brand px-4 py-1.5 text-center text-xs font-semibold text-white">
-      Prototype preview. All numbers on these screens are mock data, not real Meta results.
+      নমুনা প্রিভিউ। এই পেজের সব সংখ্যা নমুনা, আসল Meta ফলাফল নয়।
     </div>
   );
 }
@@ -153,7 +153,7 @@ export function Modal({
       >
         <div className="mb-5 flex items-center justify-between">
           <h2 className="text-lg font-bold text-white">{title}</h2>
-          <button onClick={onClose} className="rounded-lg p-2 text-zinc-400 hover:bg-white/5 hover:text-white" aria-label="Close">
+          <button onClick={onClose} className="rounded-lg p-2 text-zinc-400 hover:bg-white/5 hover:text-white" aria-label="বন্ধ করুন">
             <X className="h-4 w-4" />
           </button>
         </div>

@@ -8,11 +8,11 @@ export function StagePending({ title }: { title: string }) {
       <div>
         <h1 className="text-2xl font-bold text-white">{title}</h1>
         <p className="mt-2 max-w-md text-sm text-zinc-400">
-          You are signed in as an admin. This page is being connected to the real database in the next stage.
+          আপনি অ্যাডমিন হিসেবে লগইন আছেন। এই পেজটি পরের ধাপে আসল ডাটাবেসের সাথে যুক্ত হবে।
         </p>
       </div>
       <form method="post" action="/auth/sign-out">
-        <button type="submit" className="text-sm text-zinc-400 underline hover:text-white">Sign out</button>
+        <button type="submit" className="text-sm text-zinc-400 underline hover:text-white">লগআউট</button>
       </form>
     </div>
   );

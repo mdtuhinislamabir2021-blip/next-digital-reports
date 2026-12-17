@@ -11,7 +11,7 @@ export interface SignInState {
   email?: string;
 }
 
-const GENERIC = "Email or password is incorrect, or this account is not an admin.";
+const GENERIC = "ইমেইল বা পাসওয়ার্ড ভুল, অথবা এই অ্যাকাউন্টটি অ্যাডমিন নয়।";
 
 /** Only allow redirects to admin pages on this site (no open redirects). */
 function safeNext(value: FormDataEntryValue | null): string {
@@ -21,7 +21,7 @@ function safeNext(value: FormDataEntryValue | null): string {
 
 export async function signIn(_prev: SignInState, form: FormData): Promise<SignInState> {
   const email = String(form.get("email") ?? "").trim().toLowerCase().slice(0, 254);
-  if (!supabasePublicConfig()) return { error: "Sign-in is not set up yet (Supabase keys missing on the server).", email };
+  if (!supabasePublicConfig()) return { error: "লগইন এখনো চালু হয়নি (সার্ভারে Supabase-এর কী নেই)।", email };
 
   const password = String(form.get("password") ?? "");
   if (!email || !password || password.length > 200) return { error: GENERIC, email };
@@ -71,13 +71,13 @@ async function siteOrigin(): Promise<string> {
  */
 export async function requestPasswordReset(_prev: ResetState, form: FormData): Promise<ResetState> {
   const email = String(form.get("email") ?? "").trim().toLowerCase().slice(0, 254);
-  if (!supabasePublicConfig()) return { error: "Sign-in is not set up yet (Supabase keys missing on the server)." };
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: "Enter a valid email address." };
+  if (!supabasePublicConfig()) return { error: "লগইন এখনো চালু হয়নি (সার্ভারে Supabase-এর কী নেই)।" };
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: "সঠিক ইমেইল ঠিকানা দিন।" };
 
   const supabase = await createSupabaseServerClient();
   const redirectTo = `${await siteOrigin()}/auth/confirm?next=/login/new-password`;
   const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo });
-  if (error && error.status === 429) return { error: "Too many reset emails. Please wait a few minutes and try again." };
+  if (error && error.status === 429) return { error: "অনেকবার রিসেট ইমেইল চাওয়া হয়েছে। কয়েক মিনিট পরে আবার চেষ্টা করুন।" };
   return { error: null, sent: true };
 }
 
@@ -88,23 +88,23 @@ export interface NewPasswordState {
 }
 
 export async function setNewPassword(_prev: NewPasswordState, form: FormData): Promise<NewPasswordState> {
-  if (!supabasePublicConfig()) return { error: "Sign-in is not set up yet." };
+  if (!supabasePublicConfig()) return { error: "লগইন এখনো চালু হয়নি।" };
   const password = String(form.get("password") ?? "");
   const confirm = String(form.get("confirm") ?? "");
-  if (password.length < 10) return { error: "Use at least 10 characters." };
-  if (password.length > 200) return { error: "That password is too long." };
-  if (password !== confirm) return { error: "The two passwords don't match." };
+  if (password.length < 10) return { error: "কমপক্ষে ১০ অক্ষর দিন।" };
+  if (password.length > 200) return { error: "পাসওয়ার্ডটি অনেক লম্বা।" };
+  if (password !== confirm) return { error: "দুটি পাসওয়ার্ড মেলেনি।" };
 
   const supabase = await createSupabaseServerClient();
   const { data: claims } = await supabase.auth.getClaims();
   const userId = claims?.claims?.sub;
-  if (!userId) return { error: "This reset link has expired. Please ask for a new one." };
+  if (!userId) return { error: "রিসেট লিংকের মেয়াদ শেষ। নতুন লিংক চান।" };
 
   const { error } = await supabase.auth.updateUser({ password });
   if (error) {
-    if (error.code === "same_password") return { error: "Choose a password you haven't used here before." };
-    if (error.code === "weak_password") return { error: "That password is too weak. Try a longer one." };
-    return { error: "Could not save the new password. Please ask for a new reset link." };
+    if (error.code === "same_password") return { error: "আগে ব্যবহার করেননি এমন পাসওয়ার্ড দিন।" };
+    if (error.code === "weak_password") return { error: "পাসওয়ার্ডটি দুর্বল। আরো লম্বা পাসওয়ার্ড দিন।" };
+    return { error: "নতুন পাসওয়ার্ড সেভ করা যায়নি। নতুন রিসেট লিংক চান।" };
   }
 
   const { data: admin } = await supabase.from("admins").select("user_id").eq("user_id", userId).maybeSingle();

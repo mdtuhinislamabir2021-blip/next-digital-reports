@@ -12,12 +12,12 @@ import { NavLink, useNav } from "@/lib/nav/NavContext";
 import type { RouteKey } from "@/lib/nav/routes";
 
 const items: { to: RouteKey; label: string; icon: typeof Users }[] = [
-  { to: "admin", label: "Overview", icon: BarChart3 },
-  { to: "clients", label: "Clients", icon: Users },
-  { to: "campaigns", label: "Campaigns", icon: Megaphone },
-  { to: "links", label: "Report links", icon: Link2 },
-  { to: "meta", label: "Meta connection", icon: PlugZap },
-  { to: "sync", label: "Sync", icon: RefreshCw },
+  { to: "admin", label: "ড্যাশবোর্ড", icon: BarChart3 },
+  { to: "clients", label: "ক্লায়েন্ট", icon: Users },
+  { to: "campaigns", label: "ক্যাম্পেইন", icon: Megaphone },
+  { to: "links", label: "রিপোর্ট লিংক", icon: Link2 },
+  { to: "meta", label: "Meta সংযোগ", icon: PlugZap },
+  { to: "sync", label: "সিঙ্ক", icon: RefreshCw },
 ];
 
 function Nav({ active, onNavigate }: { active: RouteKey; onNavigate?: () => void }) {
@@ -54,7 +54,7 @@ function AccountCard({ account }: { account: ShellAccount }) {
     <div className="rounded-xl border border-white/[.07] bg-ink-900 p-3">
       <div className="flex items-center gap-2 text-xs text-zinc-400">
         <span className={cn("h-2 w-2 rounded-full", account.ok ? "bg-emerald-400" : "bg-amber-400")} />
-        {account.ok ? "Meta connected" : "Meta not connected"}
+        {account.ok ? "Meta সংযুক্ত" : "Meta সংযুক্ত নয়"}
       </div>
       <div className="mt-1 truncate text-sm font-semibold text-white">{account.title}</div>
       {account.subtitle && <div className="truncate text-xs text-zinc-500">{account.subtitle}</div>}
@@ -69,11 +69,11 @@ const signOutCls = "flex h-10 w-full items-center gap-3 rounded-lg px-3 text-sm 
 function SignOut() {
   const { mode } = useNav();
   if (mode === "preview") {
-    return <NavLink to="login" className={signOutCls}><LogOut className="h-4 w-4" /> Sign out</NavLink>;
+    return <NavLink to="login" className={signOutCls}><LogOut className="h-4 w-4" /> লগআউট</NavLink>;
   }
   return (
     <form method="post" action="/auth/sign-out">
-      <button type="submit" className={signOutCls}><LogOut className="h-4 w-4" /> Sign out</button>
+      <button type="submit" className={signOutCls}><LogOut className="h-4 w-4" /> লগআউট</button>
     </form>
   );
 }
@@ -116,7 +116,7 @@ export function AdminShell({
         <div className="flex min-w-0 flex-1 flex-col">
           <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-brand/20 bg-ink-950/90 px-4 backdrop-blur lg:hidden">
             <Logo />
-            <button onClick={() => setOpen(true)} className="rounded-lg p-2.5 text-zinc-300 hover:bg-white/5" aria-label="Open menu">
+            <button onClick={() => setOpen(true)} className="rounded-lg p-2.5 text-zinc-300 hover:bg-white/5" aria-label="মেনু খুলুন">
               <Menu className="h-5 w-5" />
             </button>
           </header>
@@ -125,7 +125,7 @@ export function AdminShell({
               <div className="h-full w-72 bg-ink-950 p-4" onClick={(e) => e.stopPropagation()}>
                 <div className="mb-6 flex items-center justify-between px-2 pt-2">
                   <Logo />
-                  <button onClick={() => setOpen(false)} className="rounded-lg p-2 text-zinc-400" aria-label="Close menu">
+                  <button onClick={() => setOpen(false)} className="rounded-lg p-2 text-zinc-400" aria-label="মেনু বন্ধ করুন">
                     <X className="h-5 w-5" />
                   </button>
                 </div>
