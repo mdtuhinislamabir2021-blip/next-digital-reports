@@ -81,3 +81,32 @@ export async function syncMetaNow(): Promise<SyncResult> {
   if (body.status === "partial") return { ok: true, message: `Sync finished with problems. ${msg} See the campaign list for details.` };
   return { ok: false, error: `Sync failed. ${msg} See the campaign list for details.` };
 }
+
+export interface MetaCampaignOption { id: string; name: string; status: string }
+export type CampaignListResult = { ok: true; campaigns: MetaCampaignOption[] } | { ok: false; error: string };
+
+/** Campaigns in one ad account, straight from Meta (via the meta-campaigns function). */
+export async function listMetaCampaigns(adAccountId: string): Promise<CampaignListResult> {
+  const me = await requireAdmin();
+  if (!me) return { ok: false, error: "Supabase is not configured." };
+  if (!/^[0-9a-f-]{36}$/i.test(adAccountId)) return { ok: false, error: "Choose an ad account." };
+  const cfg = supabasePublicConfig()!;
+  const db = await createSupabaseServerClient();
+  const { data } = await db.auth.getSession();
+  const accessToken = data.session?.access_token;
+  if (!accessToken) return { ok: false, error: "Your login has expired. Please sign in again." };
+  try {
+    const res = await fetch(functionsUrl("meta-campaigns"), {
+      method: "POST",
+      headers: { Authorization: `Bearer ${accessToken}`, apikey: cfg.key, "Content-Type": "application/json" },
+      body: JSON.stringify({ adAccountId }),
+      cache: "no-store",
+    });
+    const body = (await res.json().catch(() => ({}))) as { campaigns?: MetaCampaignOption[]; error?: string };
+    if (!res.ok || !Array.isArray(body.campaigns)) return { ok: false, error: body.error ?? "Could not load campaigns from Meta." };
+    return { ok: true, campaigns: body.campaigns };
+  } catch (e) {
+    console.error("[meta campaigns]", e);
+    return { ok: false, error: "Could not reach Meta. Please try again." };
+  }
+}
