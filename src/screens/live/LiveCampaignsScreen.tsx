@@ -168,7 +168,7 @@ export function LiveCampaignsScreen({
               </div>
             </div>
           )}
-          <div className="flex items-center justify-between gap-2 pt-2">
+          <div className="sticky -bottom-6 z-10 -mx-6 -mb-6 flex items-center justify-between gap-2 border-t border-white/[.07] bg-ink-800 px-6 py-4">
             {editing && !confirmDelete ? (
               <Button type="button" variant="danger" onClick={() => setConfirmDelete(true)}><Trash2 className="h-4 w-4" /> Remove</Button>
             ) : <span />}
