@@ -22,6 +22,8 @@ export interface AdAccountRow {
   metaAdAccountId: string;
   name: string;
   currency: string;
+  /** "active" = Meta says the ad account can run ads. */
+  status: string;
   timezoneName: string | null;
   lastSeenAt: string | null;
   campaignCount: number;
@@ -105,7 +107,7 @@ export async function listAdAccounts(): Promise<AdAccountRow[]> {
   const db = await createSupabaseServerClient();
   const { data, error } = await db
     .from("meta_ad_accounts")
-    .select("id, meta_ad_account_id, name, currency, timezone_name, last_seen_at, campaigns(id)")
+    .select("id, meta_ad_account_id, name, currency, status, timezone_name, last_seen_at, campaigns(id)")
     .order("created_at", { ascending: true });
   if (error || !data) fail("ad accounts", error);
   return data.map((a: Raw) => ({
@@ -113,6 +115,7 @@ export async function listAdAccounts(): Promise<AdAccountRow[]> {
     metaAdAccountId: a.meta_ad_account_id as string,
     name: a.name as string,
     currency: a.currency as string,
+    status: (a.status as string | null) ?? "active",
     timezoneName: (a.timezone_name as string | null) ?? null,
     lastSeenAt: (a.last_seen_at as string | null) ?? null,
     campaignCount: ((a.campaigns as unknown[]) ?? []).length,
