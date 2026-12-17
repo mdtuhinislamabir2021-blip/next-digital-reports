@@ -10,6 +10,7 @@ import { BRAND } from "@/lib/brand";
 import { cn, PrototypeBanner } from "@/components/ui";
 import { NavLink, useNav } from "@/lib/nav/NavContext";
 import type { RouteKey } from "@/lib/nav/routes";
+import { InstallAppButton } from "@/components/InstallAppButton";
 
 const items: { to: RouteKey; label: string; icon: typeof Users }[] = [
   { to: "admin", label: "ড্যাশবোর্ড", icon: BarChart3 },
@@ -108,6 +109,7 @@ export function AdminShell({
               <span className="font-bold text-brand">{BRAND.name}:</span> {BRAND.messages[0]}
             </p>
             {account && <AccountCard account={account} />}
+            <InstallAppButton className="w-full justify-center" />
             {adminEmail && <div className="truncate px-3 text-xs text-zinc-500" title={adminEmail}>{adminEmail}</div>}
             <SignOut />
           </div>
@@ -130,7 +132,7 @@ export function AdminShell({
                   </button>
                 </div>
                 <Nav active={active} onNavigate={() => setOpen(false)} />
-                <div className="mt-6 space-y-3">{account && <AccountCard account={account} />}<SignOut /></div>
+                <div className="mt-6 space-y-3">{account && <AccountCard account={account} />}<InstallAppButton className="w-full justify-center" /><SignOut /></div>
               </div>
             </div>
           )}
