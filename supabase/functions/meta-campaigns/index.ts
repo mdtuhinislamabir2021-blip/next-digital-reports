@@ -34,8 +34,8 @@ Deno.serve(async (req) => {
 
   try {
     const rows = await graphList<{ id: string; name?: string } & DeliveryInput>(
-      `${GRAPH}/${acct.meta_ad_account_id}/campaigns?fields=id,name,${DELIVERY_FIELDS}&limit=50`,
-      conn.token as string, 20);
+      `${GRAPH}/${acct.meta_ad_account_id}/campaigns?fields=id,name,${DELIVERY_FIELDS}&limit=25`,
+      conn.token as string, 40);
     const campaigns = rows
       .filter((r) => /^[0-9]{6,25}$/.test(r.id))
       .map((r) => ({ id: r.id, name: (r.name ?? "").slice(0, 300), status: deliveryStatus(r) as string }))
