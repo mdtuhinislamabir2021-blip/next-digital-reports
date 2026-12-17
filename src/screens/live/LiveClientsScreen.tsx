@@ -96,8 +96,8 @@ export function LiveClientsScreen({ clients, adminEmail }: { clients: ClientRow[
           <Field label="যোগাযোগের ইমেইল" hint="শুধু আপনার রেকর্ডের জন্য। ক্লায়েন্টের কোনো অ্যাকাউন্ট লাগে না।"><input name="email" type="email" className={inputCls} maxLength={254} placeholder="client@company.com" defaultValue={editing?.contactEmail ?? ""} /></Field>
           <Field label="অবস্থা" hint="ক্লায়েন্ট বিরতিতে রাখলে তার সব রিপোর্ট লিংক সাথে সাথে বন্ধ হয়ে যায়।">
             <select name="status" className={inputCls} defaultValue={editing?.status ?? "active"}>
-              <option value="active">চালু</option>
-              <option value="paused">বিরতিতে</option>
+              <option value="active">Active</option>
+              <option value="paused">Paused</option>
             </select>
           </Field>
           {error && <p role="alert" className="text-sm text-red-400">{error}</p>}

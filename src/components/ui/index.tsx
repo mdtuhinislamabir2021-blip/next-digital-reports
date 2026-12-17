@@ -94,12 +94,12 @@ const statusStyle: Record<string, string> = {
   OFF: "bg-zinc-500/10 text-zinc-400 ring-zinc-500/20",
 };
 const statusLabel: Record<string, string> = {
-  // Campaign statuses from Meta stay in English, as in Ads Manager.
+  // All status badges are in English, as in Ads Manager.
   ACTIVE: "Active", PAUSED: "Paused", IN_REVIEW: "In review", ARCHIVED: "Archived",
-  active: "চালু", paused: "বিরতিতে", success: "সফল", partial: "আংশিক", failed: "ব্যর্থ", revoked: "বাতিল", expired: "মেয়াদ শেষ", running: "চলছে",
+  active: "Active", paused: "Paused", success: "Success", partial: "Partial", failed: "Failed", revoked: "Revoked", expired: "Expired", running: "Running",
   PENDING_REVIEW: "In review", IN_PROCESS: "Processing", PREAPPROVED: "Processing", CAMPAIGN_PAUSED: "Paused",
   ADSET_PAUSED: "Paused", WITH_ISSUES: "With issues", DISAPPROVED: "Rejected", DELETED: "Deleted",
-  disabled: "বন্ধ", unknown: "অজানা",
+  disabled: "Off", unknown: "Unknown",
   PROCESSING: "Processing", COMPLETED: "Completed", REJECTED: "Rejected", ERROR: "Error", OFF: "Off",
 };
 

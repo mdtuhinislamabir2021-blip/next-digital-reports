@@ -134,7 +134,7 @@ export function LiveCampaignsScreen({
             <>
               <Field label="ক্লায়েন্ট" hint="যে ক্লায়েন্ট এই ক্যাম্পেইনের রিপোর্ট দেখবেন।">
                 <select name="client" className={inputCls} required defaultValue={editing.clientId}>
-                  {clients.map((c) => <option key={c.id} value={c.id}>{c.name}{c.status === "paused" ? " (বিরতিতে)" : ""}</option>)}
+                  {clients.map((c) => <option key={c.id} value={c.id}>{c.name}{c.status === "paused" ? " (Paused)" : ""}</option>)}
                 </select>
               </Field>
               <Field label="অ্যাড অ্যাকাউন্ট">
@@ -420,7 +420,7 @@ function CampaignPicker({ adAccounts, clients, existing }: { adAccounts: AdAccou
       >
         <select name="client" className={inputCls} required value={client} onChange={(e) => setClientChoice(e.target.value)}>
           {!manual && pickedItem && <option value="new">+ নতুন ক্লায়েন্ট: {newClientName || suggestedClient(pickedItem)}</option>}
-          {clients.map((c) => <option key={c.id} value={c.id}>{c.name}{c.status === "paused" ? " (বিরতিতে)" : ""}</option>)}
+          {clients.map((c) => <option key={c.id} value={c.id}>{c.name}{c.status === "paused" ? " (Paused)" : ""}</option>)}
           {(manual || !pickedItem) && clients.length === 0 && <option value="">আগে ক্লায়েন্ট পেজে একজন ক্লায়েন্ট যোগ করুন</option>}
         </select>
       </Field>
