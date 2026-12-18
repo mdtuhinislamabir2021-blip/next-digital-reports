@@ -54,6 +54,13 @@ export interface DailyInsight {
   linkClicks: number;
   messages: number;
   engagement: number;
+  /** Ads Manager "Results" for the day (Meta's results field). null = not synced yet. */
+  results?: number | null;
+  /** What a result is, e.g. "actions:offsite_conversion.fb_pixel_purchase". */
+  resultIndicator?: string | null;
+  /** Website / shop purchases and their value in the ad account currency. */
+  purchases?: number;
+  purchaseValue?: number;
 }
 
 export interface SyncRun {
@@ -68,6 +75,10 @@ export interface SyncRun {
 export interface CampaignTotals {
   spendUsd: number;
   messages: number;
+  /** Ads Manager "Results"; days without Meta's number fall back to messages. */
+  results: number;
+  purchases: number;
+  purchaseValue: number;
   reach: number;
   impressions: number;
   engagement: number;

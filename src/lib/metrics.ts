@@ -1,5 +1,35 @@
 import type { CampaignTotals, DailyInsight } from "./types";
 
+/** A day's Ads Manager result; before Meta's number was synced, messages. */
+export function dayResults(r: DailyInsight): number {
+  return r.results ?? r.messages;
+}
+
+/** Plain-language name of what Ads Manager counts as a result. */
+export function resultLabel(indicator: string | null | undefined): { label: string; unit: string } {
+  const i = (indicator ?? "").toLowerCase();
+  if (!i || i.includes("messaging_conversation_started") || i.includes("messaging_first_reply") || i.includes("total_messaging_connection"))
+    return { label: "মেসেজ", unit: "মেসেজ" };
+  if (i.includes("purchase")) return { label: "পারচেজ (বিক্রি)", unit: "পারচেজ" };
+  if (i.includes("add_to_cart")) return { label: "অ্যাড টু কার্ট", unit: "অ্যাড টু কার্ট" };
+  if (i.includes("initiate_checkout") || i.includes("initiated_checkout")) return { label: "চেকআউট শুরু", unit: "চেকআউট" };
+  if (i.includes("lead")) return { label: "লিড", unit: "লিড" };
+  if (i.includes("landing_page_view")) return { label: "ল্যান্ডিং পেজ ভিউ", unit: "পেজ ভিউ" };
+  if (i.includes("link_click")) return { label: "লিংক ক্লিক", unit: "ক্লিক" };
+  if (i.includes("thruplay") || i.includes("video_view")) return { label: "ভিডিও ভিউ", unit: "ভিউ" };
+  if (i.includes("post_engagement") || i.includes("engagement")) return { label: "এনগেজমেন্ট", unit: "এনগেজমেন্ট" };
+  if (i.includes("like")) return { label: "পেজ লাইক", unit: "লাইক" };
+  if (i.includes("reach")) return { label: "রিচ", unit: "জন" };
+  if (i.includes("impression")) return { label: "ইম্প্রেশন", unit: "ইম্প্রেশন" };
+  return { label: "রেজাল্ট", unit: "রেজাল্ট" };
+}
+
+/** The result type of a campaign: the latest day Meta named one. */
+export function campaignResultIndicator(rows: DailyInsight[]): string | null {
+  for (let k = rows.length - 1; k >= 0; k--) if (rows[k].resultIndicator) return rows[k].resultIndicator!;
+  return null;
+}
+
 /**
  * Totals are summed from daily rows. Ratios (CTR, CPC, CPM) are recomputed
  * from the summed totals rather than averaged, which would be wrong.
@@ -14,8 +44,11 @@ export function computeTotals(rows: DailyInsight[], lifetimeReach: number): Camp
       linkClicks: a.linkClicks + r.linkClicks,
       messages: a.messages + r.messages,
       engagement: a.engagement + r.engagement,
+      results: a.results + dayResults(r),
+      purchases: a.purchases + (r.purchases ?? 0),
+      purchaseValue: a.purchaseValue + (r.purchaseValue ?? 0),
     }),
-    { spendUsd: 0, impressions: 0, clicks: 0, linkClicks: 0, messages: 0, engagement: 0 },
+    { spendUsd: 0, impressions: 0, clicks: 0, linkClicks: 0, messages: 0, engagement: 0, results: 0, purchases: 0, purchaseValue: 0 },
   );
   return {
     ...t,

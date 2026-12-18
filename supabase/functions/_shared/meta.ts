@@ -45,6 +45,38 @@ const money = (v: unknown) => {
   return Number.isFinite(n) && n > 0 ? Math.round(n * 100) / 100 : 0;
 };
 
+/** Ads Manager's "Purchases" column first, then the older pixel-only names. */
+export const PURCHASE_ACTIONS = ["omni_purchase", "purchase", "offsite_conversion.fb_pixel_purchase", "onsite_web_purchase"];
+
+/** First purchase action type Meta reported, with its count and value. */
+export function purchaseStats(actions: unknown, actionValues: unknown): { purchases: number; value: number } {
+  for (const type of PURCHASE_ACTIONS) {
+    const n = actionValue(actions, type);
+    if (n > 0) {
+      const hit = Array.isArray(actionValues) ? (actionValues as Action[]).find((a) => a && a.action_type === type) : undefined;
+      return { purchases: n, value: money(hit?.value) };
+    }
+  }
+  return { purchases: 0, value: 0 };
+}
+
+/**
+ * Meta's "results" field, the same number as Ads Manager's "Results" column:
+ * [{ indicator: "actions:onsite_conversion.messaging_conversation_started_7d",
+ *    values: [{ value: "12", attribution_windows: ["default"] }] }]
+ * Returns null when Meta sent nothing usable, so callers can tell
+ * "no results field" apart from "zero results".
+ */
+export function parseResults(results: unknown): { value: number; indicator: string | null } | null {
+  if (!Array.isArray(results) || results.length === 0) return null;
+  const first = results[0] as { indicator?: unknown; values?: { value?: unknown; attribution_windows?: unknown }[] };
+  if (!first || typeof first !== "object") return null;
+  const indicator = typeof first.indicator === "string" ? first.indicator.slice(0, 200) : null;
+  const vals = Array.isArray(first.values) ? first.values : [];
+  const pick = vals.find((v) => Array.isArray(v?.attribution_windows) && (v.attribution_windows as unknown[]).includes("default")) ?? vals[0];
+  return { value: int(pick?.value), indicator };
+}
+
 export interface DailyRow {
   date: string;
   spend: number;
@@ -54,6 +86,8 @@ export interface DailyRow {
   link_clicks: number;
   messages: number;
   engagement: number;
+  purchases: number;
+  purchase_value: number;
 }
 
 /** One row of /{campaign}/insights?time_increment=1 into our daily row. */
@@ -69,14 +103,17 @@ export function parseDailyInsight(row: Record<string, unknown>): DailyRow | null
     link_clicks: int(row.inline_link_clicks),
     messages: actionValue(row.actions, MESSAGES_ACTION),
     engagement: actionValue(row.actions, ENGAGEMENT_ACTION),
+    ...(({ purchases, value }) => ({ purchases, purchase_value: value }))(purchaseStats(row.actions, row.action_values)),
   };
 }
 
-export const INSIGHT_FIELDS = "spend,impressions,reach,clicks,inline_link_clicks,actions";
+export const INSIGHT_FIELDS = "spend,impressions,reach,clicks,inline_link_clicks,actions,action_values";
+/** Asked for separately, so an error on this newer field can't stop the main sync. */
+export const RESULT_FIELDS = "results";
 
-export function dailyInsightsUrl(campaignId: string, since: string, until: string): string {
+export function dailyInsightsUrl(campaignId: string, since: string, until: string, fields = INSIGHT_FIELDS): string {
   const p = new URLSearchParams({
-    fields: INSIGHT_FIELDS,
+    fields,
     time_increment: "1",
     time_range: JSON.stringify({ since, until }),
     limit: "500",
