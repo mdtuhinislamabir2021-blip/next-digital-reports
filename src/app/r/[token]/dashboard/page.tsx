@@ -14,7 +14,7 @@ async function Report({ params }: { params: Promise<{ token: string }> }) {
     // and decides which campaign this is. Nothing comes from the browser.
     const report = await getClientReport(token);
     if (!report) redirect(`/r/${token}`);
-    return <ReportView data={report} />;
+    return <ReportView data={report} liveToken={token} />;
   }
   if (PROTOTYPE_MODE) {
     const { ClientDashboardScreen } = await import("@/screens/client/ClientDashboardScreen");
