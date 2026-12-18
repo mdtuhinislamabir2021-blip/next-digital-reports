@@ -72,11 +72,11 @@ grant execute on function public.report_campaign_data(text, text) to anon, authe
 
 -- Sync every 15 minutes instead of hourly, so "today" stays close to Ads Manager.
 do $$
+declare j bigint;
 begin
-  if exists (select 1 from pg_namespace where nspname = 'cron')
-     and exists (select 1 from cron.job where jobname = 'meta-sync-hourly') then
-    perform cron.alter_job(
-      job_id := (select jobid from cron.job where jobname = 'meta-sync-hourly'),
-      schedule := '2,17,32,47 * * * *');
+  if to_regclass('cron.job') is null then return; end if;
+  execute 'select jobid from cron.job where jobname = $1' into j using 'meta-sync-hourly';
+  if j is not null then
+    execute 'select cron.alter_job(job_id := $1, schedule := $2)' using j, '2,17,32,47 * * * *';
   end if;
 end $$;
