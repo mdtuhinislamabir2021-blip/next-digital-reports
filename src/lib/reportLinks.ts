@@ -2,6 +2,7 @@ import "server-only";
 import { cookies } from "next/headers";
 import { createSupabasePublicClient } from "@/lib/supabase/public";
 import type { DailyInsight } from "@/lib/types";
+import { supabasePublicConfig } from "@/lib/supabase/config";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import {
   generateReportToken,
@@ -242,4 +243,32 @@ export async function getClientReport(token: string): Promise<ClientReport | nul
     periodReach,
     today: new Intl.DateTimeFormat("en-CA", { timeZone: REPORT_TIME_ZONE }).format(new Date()),
   };
+}
+
+/**
+ * For the live report: asks the meta-sync function (on Supabase, where the
+ * Meta token lives) to re-read this link's campaign from Meta right now.
+ * Only the hashes of the link and session go along; the function re-checks
+ * both in the database and picks the campaign itself. It refreshes a
+ * campaign at most once every 45 seconds, however many reports are open.
+ * Returns true when new numbers were saved.
+ */
+export async function refreshClientReport(token: string): Promise<boolean> {
+  const sessionToken = (await cookies()).get(REPORT_COOKIE)?.value;
+  if (!isWellFormedToken(token) || !sessionToken || !isWellFormedToken(sessionToken)) return false;
+  const cfg = supabasePublicConfig();
+  if (!cfg) return false;
+  try {
+    const res = await fetch(`${cfg.url.replace(/\/+$/, "")}/functions/v1/meta-sync`, {
+      method: "POST",
+      headers: { apikey: cfg.key, "Content-Type": "application/json", "x-report-refresh": "1" },
+      body: JSON.stringify({ token_hash: hashReportToken(token), session_hash: hashReportToken(sessionToken) }),
+      cache: "no-store",
+      signal: AbortSignal.timeout(20_000),
+    });
+    const body = (await res.json().catch(() => ({}))) as { updated?: boolean };
+    return res.ok && body.updated === true;
+  } catch {
+    return false;
+  }
 }

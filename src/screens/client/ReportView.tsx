@@ -8,14 +8,16 @@ import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxi
 import { BrandMessageBand } from "@/components/Brand";
 import { ClientShell } from "@/components/layout/ClientShell";
 import { InstallAppButton } from "@/components/InstallAppButton";
+import { LiveRefresh } from "@/components/report/LiveRefresh";
 import { cn, StatusBadge } from "@/components/ui";
 import { campaignResultIndicator, computeTotals, dayResults, fmt, resultLabel } from "@/lib/metrics";
 import type { DailyInsight } from "@/lib/types";
 
 /**
- * The client's campaign report. Pure display: it gets its data as props
- * (from Supabase in the real app, from mock data only in the prototype)
- * and never fetches anything itself.
+ * The client's campaign report. It gets its data as props (from Supabase in
+ * the real app, from mock data only in the prototype). With liveToken it
+ * also keeps itself live via <LiveRefresh>, which asks the server to pull
+ * fresh numbers from Meta.
  */
 export interface ReportData {
   clientName: string;
@@ -143,7 +145,7 @@ function addDays(iso: string, n: number): string {
   return d.toISOString().slice(0, 10);
 }
 
-export function ReportView({ data, banner = false }: { data: ReportData; banner?: boolean }) {
+export function ReportView({ data, banner = false, liveToken }: { data: ReportData; banner?: boolean; liveToken?: string }) {
   const { campaign, daily, today } = data;
   const [period, setPeriod] = useState<PeriodKey>("lifetime");
   const [series, setSeries] = useState<(typeof SERIES)[number]>(SERIES[0]);
@@ -221,7 +223,7 @@ export function ReportView({ data, banner = false }: { data: ReportData; banner?
     <ClientShell
       banner={banner}
       footerContacts={false}
-      right={<span className="hidden items-center gap-1.5 text-xs text-zinc-400 sm:inline-flex"><Clock className="h-3.5 w-3.5" /> {updated}</span>}
+      right={liveToken ? undefined : <span className="hidden items-center gap-1.5 text-xs text-zinc-400 sm:inline-flex"><Clock className="h-3.5 w-3.5" /> {updated}</span>}
     >
       <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
         <div>
@@ -230,7 +232,9 @@ export function ReportView({ data, banner = false }: { data: ReportData; banner?
           <div className="mt-3 flex flex-wrap items-center gap-3 text-sm text-zinc-400">
             <StatusBadge status={campaign.status} />
             <span className="font-mono text-xs">আইডি {campaign.metaCampaignId}</span>
-            <span className="inline-flex items-center gap-1.5 sm:hidden"><Clock className="h-3.5 w-3.5" /> {updated}</span>
+            {liveToken
+              ? <LiveRefresh token={liveToken} lastSyncedAt={campaign.lastSyncedAt} />
+              : <span className="inline-flex items-center gap-1.5 sm:hidden"><Clock className="h-3.5 w-3.5" /> {updated}</span>}
           </div>
         </div>
         {daily.length > 0 && (
