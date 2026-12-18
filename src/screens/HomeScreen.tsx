@@ -9,7 +9,6 @@ import {
   Languages,
   Link2,
   Megaphone,
-  Menu,
   Palette,
   PenLine,
   Plus,
@@ -17,6 +16,8 @@ import {
   Smartphone,
 } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
+import { WhatsAppIcon } from "@/components/WhatsAppIcon";
+import { HomeHeader } from "@/components/home/HomeHeader";
 import { BRAND, facebookLink, messengerLink, whatsappLink } from "@/lib/brand";
 import { siteUrl } from "@/lib/site";
 
@@ -150,13 +151,6 @@ function JsonLd() {
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }} />;
 }
 
-function WhatsAppIcon({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden="true">
-      <path d="M12.04 2a9.9 9.9 0 0 0-8.5 14.98L2 22l5.17-1.5A9.93 9.93 0 1 0 12.04 2zm0 18.1a8.15 8.15 0 0 1-4.16-1.14l-.3-.18-3.07.89.9-2.99-.2-.31a8.17 8.17 0 1 1 6.83 3.73zm4.48-6.11c-.25-.12-1.46-.72-1.69-.8-.23-.08-.39-.12-.55.12-.16.25-.63.8-.78.96-.14.17-.29.19-.53.06-.25-.12-1.04-.38-1.98-1.22a7.42 7.42 0 0 1-1.37-1.7c-.14-.25 0-.38.11-.5.11-.11.25-.29.37-.43.12-.15.16-.25.25-.41.08-.17.04-.31-.02-.44-.06-.12-.55-1.33-.76-1.82-.2-.48-.4-.41-.55-.42h-.47a.9.9 0 0 0-.65.31 2.74 2.74 0 0 0-.86 2.03c0 1.2.88 2.36 1 2.52.12.17 1.72 2.63 4.18 3.69.58.25 1.04.4 1.4.51.59.19 1.12.16 1.54.1.47-.07 1.46-.6 1.66-1.17.21-.58.21-1.07.15-1.17-.06-.11-.22-.17-.47-.29z" />
-    </svg>
-  );
-}
 
 /** Abstract picture of the client report screen. Shapes only, no numbers. */
 function ReportMockup() {
@@ -203,6 +197,51 @@ function ReportMockup() {
   );
 }
 
+/** Abstract phone showing the client report. Shapes only, no numbers. */
+function PhoneMockup() {
+  return (
+    <div className="relative mx-auto w-[260px] sm:w-[290px]">
+      <div aria-hidden="true" className="absolute -inset-10 rounded-full bg-brand/25 blur-3xl" />
+      <figure className="relative rounded-[2.6rem] border border-white/15 bg-ink-900 p-3 shadow-2xl shadow-black/60">
+        <div className="overflow-hidden rounded-[2rem] bg-ink-800">
+          <div className="flex justify-center pt-3"><span className="h-5 w-24 rounded-full bg-black" /></div>
+          <div className="px-4 pb-6 pt-4">
+            <div className="h-2 w-16 rounded bg-brand/70" />
+            <div className="mt-2 h-4 w-36 rounded bg-white/80" />
+            <div className="mt-5 grid grid-cols-2 gap-2.5">
+              {[0, 1, 2, 3].map((i) => (
+                <div key={i} className="rounded-xl border border-white/5 bg-white/[.04] p-3">
+                  <div className="h-1.5 w-10 rounded bg-white/20" />
+                  <div className={"mt-2.5 h-3.5 rounded " + (i === 0 ? "w-14 bg-brand" : "w-10 bg-white/70")} />
+                </div>
+              ))}
+            </div>
+            <svg viewBox="0 0 200 80" className="mt-5 w-full" aria-hidden="true">
+              <defs>
+                <linearGradient id="pm" x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0" stopColor="#E30613" stopOpacity=".45" />
+                  <stop offset="1" stopColor="#E30613" stopOpacity="0" />
+                </linearGradient>
+              </defs>
+              <path d="M0 64 L25 58 L50 60 L75 44 L100 48 L125 30 L150 34 L175 16 L200 10 L200 80 L0 80 Z" fill="url(#pm)" />
+              <path d="M0 64 L25 58 L50 60 L75 44 L100 48 L125 30 L150 34 L175 16 L200 10" fill="none" stroke="#E30613" strokeWidth="2.5" />
+            </svg>
+            <div className="mt-4 space-y-2">
+              {[0, 1, 2].map((i) => (
+                <div key={i} className="flex items-center justify-between rounded-lg bg-white/[.03] px-3 py-2.5">
+                  <div className="h-2 w-20 rounded bg-white/25" />
+                  <div className="h-2 w-8 rounded bg-white/50" />
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+        <figcaption className="sr-only">ফোনে ক্লায়েন্টের লাইভ রিপোর্ট পেজের নমুনা ছবি</figcaption>
+      </figure>
+    </div>
+  );
+}
+
 /* ------------------------------------------------------------------ page */
 
 export function HomeScreen() {
@@ -215,40 +254,7 @@ export function HomeScreen() {
     <div className="flex min-h-screen flex-col overflow-x-clip bg-ink-950 text-white">
       <JsonLd />
 
-      {/* Header */}
-      <header className="sticky top-0 z-40 border-b border-white/5 bg-ink-950/80 backdrop-blur-xl">
-        <div aria-hidden="true" className="h-0.5 w-full bg-gradient-to-r from-brand-600 via-brand to-brand-600" />
-        <div className={container + " flex h-16 items-center justify-between gap-6"}>
-          <a href="#top" aria-label="Next Digital হোম"><Logo className="!h-8 sm:!h-9" /></a>
-          <nav aria-label="মূল মেনু" className="hidden items-center gap-7 lg:flex">
-            {NAV.map((n) => (
-              <a key={n.href} href={n.href} className="text-sm font-medium text-zinc-400 transition hover:text-white">{n.label}</a>
-            ))}
-          </nav>
-          <div className="flex items-center gap-2">
-            {wa && (
-              <a href={wa} target="_blank" rel="noopener noreferrer" className="hidden h-10 items-center gap-2 rounded-lg bg-brand px-4 text-sm font-semibold text-white transition hover:bg-brand-600 sm:inline-flex">
-                <WhatsAppIcon className="h-4 w-4" /> ফ্রি পরামর্শ
-              </a>
-            )}
-            <details className="group relative lg:hidden">
-              <summary aria-label="মেনু" className="flex h-10 w-10 cursor-pointer list-none items-center justify-center rounded-lg ring-1 ring-white/10 [&::-webkit-details-marker]:hidden">
-                <Menu className="h-5 w-5" />
-              </summary>
-              <nav aria-label="মোবাইল মেনু" className="absolute right-0 top-12 w-56 rounded-xl border border-white/10 bg-ink-800 p-2 shadow-2xl">
-                {NAV.map((n) => (
-                  <a key={n.href} href={n.href} className="block rounded-lg px-3 py-2.5 text-sm text-zinc-300 hover:bg-white/5 hover:text-white">{n.label}</a>
-                ))}
-                {wa && (
-                  <a href={wa} target="_blank" rel="noopener noreferrer" className="mt-1 flex items-center justify-center gap-2 rounded-lg bg-brand px-3 py-2.5 text-sm font-semibold">
-                    <WhatsAppIcon className="h-4 w-4" /> ফ্রি পরামর্শ
-                  </a>
-                )}
-              </nav>
-            </details>
-          </div>
-        </div>
-      </header>
+      <HomeHeader nav={NAV} whatsapp={wa} />
 
       <main id="top" className="flex-1">
         {/* Hero */}
@@ -299,7 +305,7 @@ export function HomeScreen() {
             {SERVICES.map(({ icon: Icon, title, text, points }, i) => {
               const link = whatsappLink(`হ্যালো ${BRAND.name}, আমি "${title}" সার্ভিস নিয়ে জানতে চাই।`);
               return (
-                <article key={title} className="group relative flex flex-col rounded-2xl border border-white/[.08] bg-gradient-to-b from-white/[.04] to-transparent p-7 transition hover:-translate-y-1 hover:border-brand/40">
+                <article key={title} className="reveal group relative flex flex-col rounded-2xl border border-white/[.08] bg-gradient-to-b from-white/[.04] to-transparent p-7 transition hover:-translate-y-1 hover:border-brand/40">
                   <div className="flex items-start justify-between">
                     <span className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-brand/10 text-brand ring-1 ring-brand/20 transition group-hover:bg-brand group-hover:text-white">
                       <Icon className="h-6 w-6" />
@@ -340,7 +346,7 @@ export function HomeScreen() {
         {/* Live report spotlight */}
         <section id="reports" className="scroll-mt-20 border-y border-white/5 bg-gradient-to-b from-ink-900 to-ink-950">
           <div className={container + " grid items-center gap-14 py-20 sm:py-28 lg:grid-cols-2"}>
-            <div className="order-2 lg:order-1"><ReportMockup /></div>
+            <div className="order-2 lg:order-1"><PhoneMockup /></div>
             <div className="order-1 lg:order-2">
               <SectionHead eyebrow="কেন Next Digital" title="আপনার টাকার হিসাব, সবসময় আপনার হাতে" text="বিজ্ঞাপনের প্রতিটি ক্লায়েন্ট পান নিজের লাইভ রিপোর্ট লিংক। আর অনুমান নয়, আর স্ক্রিনশটের অপেক্ষা নয়।" />
               <ul className="mt-8 space-y-4">
@@ -364,7 +370,7 @@ export function HomeScreen() {
           <ol className="relative mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             <div aria-hidden="true" className="absolute left-0 right-0 top-7 hidden h-px bg-gradient-to-r from-brand/0 via-brand/40 to-brand/0 lg:block" />
             {STEPS.map((s, i) => (
-              <li key={s.title} className="relative rounded-2xl border border-white/[.08] bg-ink-950 p-6">
+              <li key={s.title} className="reveal relative rounded-2xl border border-white/[.08] bg-ink-950 p-6">
                 <span className="relative flex h-14 w-14 items-center justify-center rounded-2xl bg-brand text-xl font-extrabold shadow-[0_10px_30px_-10px_rgba(227,6,19,.8)]">{i + 1}</span>
                 <h3 className="mt-5 text-lg font-bold">{s.title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-zinc-400">{s.text}</p>
@@ -393,7 +399,7 @@ export function HomeScreen() {
 
         {/* Final CTA */}
         <section id="contact" className={container + " scroll-mt-20 pb-20 sm:pb-28"}>
-          <div className="relative overflow-hidden rounded-3xl border border-brand/30 bg-gradient-to-br from-brand/30 via-ink-800 to-ink-950 px-7 py-14 sm:px-14">
+          <div className="reveal relative overflow-hidden rounded-3xl border border-brand/30 bg-gradient-to-br from-brand/30 via-ink-800 to-ink-950 px-7 py-14 sm:px-14">
             <div aria-hidden="true" className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-brand/30 blur-[100px]" />
             <div className="relative grid items-center gap-10 lg:grid-cols-[1.3fr_1fr]">
               <div>
@@ -416,6 +422,12 @@ export function HomeScreen() {
           </div>
         </section>
       </main>
+
+      {wa && (
+        <a href={wa} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp-এ মেসেজ দিন" className="fixed bottom-5 right-5 z-40 inline-flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-[0_12px_30px_-8px_rgba(37,211,102,.7)] transition hover:scale-105 [padding-bottom:env(safe-area-inset-bottom)]">
+          <WhatsAppIcon className="h-7 w-7" />
+        </a>
+      )}
 
       {/* Footer */}
       <footer className="border-t border-white/5 bg-black/40">
