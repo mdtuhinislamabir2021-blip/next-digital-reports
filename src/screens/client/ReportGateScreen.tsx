@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, ArrowRight, ShieldCheck } from "lucide-react";
+import { AlertTriangle, ArrowRight, ClipboardPaste, ShieldCheck } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ContactButtons } from "@/components/Brand";
@@ -17,6 +17,18 @@ export function ReportGateScreen({ token, clientName }: { token: string; clientN
   const [value, setValue] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+
+  // Paste the campaign ID the client copied from WhatsApp. Only the digits are kept.
+  async function paste() {
+    try {
+      const text = await navigator.clipboard.readText();
+      const digits = (text.match(/\d{6,25}/) ?? [""])[0];
+      if (digits) { setValue(digits); setError(null); }
+      else setError("কপি করা লেখায় কোনো ক্যাম্পেইন আইডি পাওয়া যায়নি। আইডিটা কপি করে আবার চাপুন।");
+    } catch {
+      setError("পেস্ট করা যায়নি। ঘরে চেপে ধরে Paste চাপুন।");
+    }
+  }
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -57,9 +69,10 @@ export function ReportGateScreen({ token, clientName }: { token: string; clientN
           </div>
         </div>
         <form className="rounded-2xl border border-white/[.07] bg-ink-800 p-6 sm:p-8" onSubmit={submit}>
-          <Field label="ক্যাম্পেইন আইডি">
+          <Field label="ক্যাম্পেইন আইডি" hint="WhatsApp-এ পাঠানো আইডির মেসেজটা চেপে ধরে Copy করুন, তারপর পাশের পেস্ট বাটনে চাপুন।">
+            <div className="flex gap-2">
             <input
-              className={inputCls + " h-12 font-mono text-base"}
+              className={inputCls + " h-12 min-w-0 flex-1 font-mono text-base"}
               inputMode="numeric"
               autoComplete="off"
               placeholder="যেমন 120210000000000"
@@ -68,6 +81,10 @@ export function ReportGateScreen({ token, clientName }: { token: string; clientN
               onChange={(e) => { setValue(e.target.value); setError(null); }}
               required
             />
+            <Button type="button" variant="secondary" className="h-12 shrink-0" onClick={paste}>
+              <ClipboardPaste className="h-4 w-4" /> পেস্ট
+            </Button>
+            </div>
           </Field>
           {error && <p role="alert" className="mt-3 text-sm text-red-400">{error}</p>}
           <Button type="submit" className="mt-5 h-12 w-full text-base" disabled={pending}>

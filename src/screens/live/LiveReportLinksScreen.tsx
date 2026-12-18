@@ -16,7 +16,8 @@ function clientMessage(url: string, campaignId: string): string {
     `রিপোর্ট লিংক: ${url}`,
     `ক্যাম্পেইন আইডি: ${campaignId}`,
     "",
-    "লিংকে ক্লিক করে ক্যাম্পেইন আইডিটি লিখুন। আপনার খরচ, মেসেজ, রিচ, এনগেজমেন্ট, শুরু ও শেষের তারিখ আর বাজেট সব দেখতে পাবেন।",
+    "লিংকে ক্লিক করে ক্যাম্পেইন আইডিটি দিন। আইডিটা পরের মেসেজে আলাদা করে পাঠাচ্ছি, ওই মেসেজটা চেপে ধরে Copy করে লিংকের ঘরে Paste করলেই হবে।",
+    "আপনার খরচ, মেসেজ, রিচ, এনগেজমেন্ট, শুরু ও শেষের তারিখ আর বাজেট সব দেখতে পাবেন।",
     "",
     "রিপোর্ট খোলার পর \"অ্যাপ হিসেবে ইনস্টল করুন\" চাপলে ফোনের হোম স্ক্রিনে রেখে দিতে পারবেন।",
   ].join("\n");
@@ -164,27 +165,51 @@ export function LiveReportLinksScreen({
           <div className="space-y-4">
             <p className="text-sm text-zinc-400">এখনই পাঠিয়ে দিন। নিরাপত্তার জন্য পুরো লিংক আর দেখানো হবে না।</p>
             <div className="break-all rounded-lg border border-white/10 bg-ink-900 p-3 font-mono text-sm text-white">{created.url}</div>
-            <p className="text-sm text-zinc-400">
-              <span className="font-semibold text-white">WhatsApp-এ পাঠান</span> চাপুন, ক্লায়েন্টের চ্যাট বেছে Send চাপুন।
-              মেসেজে লিংক আর ক্যাম্পেইন আইডি{" "}
-              <span className="font-mono text-white">{created.metaCampaignId}</span> দুটোই থাকবে।
-            </p>
-            <div className="flex flex-wrap justify-end gap-2">
-              <Button variant="secondary" className="sm:hidden" onClick={() => share(clientMessage(created.url, created.metaCampaignId))}>
-                <Share2 className="h-4 w-4" /> অন্য অ্যাপে শেয়ার
-              </Button>
-              <Button variant="secondary" onClick={() => copy(created.url)}><Copy className="h-4 w-4" /> লিংক কপি</Button>
-              <Button variant="secondary" onClick={() => copy(clientMessage(created.url, created.metaCampaignId))}>
-                <Copy className="h-4 w-4" /> পুরো মেসেজ কপি
-              </Button>
-              <a
-                href={`https://api.whatsapp.com/send?text=${encodeURIComponent(clientMessage(created.url, created.metaCampaignId))}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex h-10 items-center gap-2 rounded-lg bg-[#25D366] px-4 text-sm font-semibold text-black hover:brightness-95"
-              >
-                <MessageCircle className="h-4 w-4" /> WhatsApp-এ পাঠান
-              </a>
+            <p className="text-sm text-zinc-400">দুটো মেসেজ পাঠাবেন, যাতে ক্লায়েন্ট চেপে ধরে শুধু আইডিটা কপি করতে পারে।</p>
+
+            <div className="rounded-xl border border-white/10 bg-ink-900/60 p-4">
+              <p className="text-sm font-semibold text-white">ধাপ ১: লিংকসহ মেসেজ</p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <a
+                  href={`https://api.whatsapp.com/send?text=${encodeURIComponent(clientMessage(created.url, created.metaCampaignId))}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-10 items-center gap-2 rounded-lg bg-[#25D366] px-4 text-sm font-semibold text-black hover:brightness-95"
+                >
+                  <MessageCircle className="h-4 w-4" /> WhatsApp-এ পাঠান
+                </a>
+                <Button variant="secondary" className="sm:hidden" onClick={() => share(clientMessage(created.url, created.metaCampaignId))}>
+                  <Share2 className="h-4 w-4" /> অন্য অ্যাপে
+                </Button>
+                <Button variant="secondary" onClick={() => copy(clientMessage(created.url, created.metaCampaignId))}>
+                  <Copy className="h-4 w-4" /> মেসেজ কপি
+                </Button>
+              </div>
+            </div>
+
+            <div className="rounded-xl border border-white/10 bg-ink-900/60 p-4">
+              <p className="text-sm font-semibold text-white">
+                ধাপ ২: শুধু ক্যাম্পেইন আইডি <span className="ml-1 font-mono text-brand">{created.metaCampaignId}</span>
+              </p>
+              <p className="mt-1 text-xs text-zinc-400">একই চ্যাটে আলাদা মেসেজে যাবে। ক্লায়েন্ট মেসেজটা চেপে ধরে Copy করলেই শুধু আইডি কপি হবে।</p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <a
+                  href={`https://api.whatsapp.com/send?text=${encodeURIComponent(created.metaCampaignId)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-10 items-center gap-2 rounded-lg bg-[#25D366] px-4 text-sm font-semibold text-black hover:brightness-95"
+                >
+                  <MessageCircle className="h-4 w-4" /> শুধু আইডি WhatsApp-এ
+                </a>
+                <Button variant="secondary" className="sm:hidden" onClick={() => share(created.metaCampaignId)}>
+                  <Share2 className="h-4 w-4" /> অন্য অ্যাপে
+                </Button>
+                <Button variant="secondary" onClick={() => copy(created.metaCampaignId)}><Copy className="h-4 w-4" /> আইডি কপি</Button>
+              </div>
+            </div>
+
+            <div className="flex justify-end">
+              <Button variant="ghost" onClick={() => copy(created.url)}><Copy className="h-4 w-4" /> শুধু লিংক কপি</Button>
             </div>
           </div>
         )}
