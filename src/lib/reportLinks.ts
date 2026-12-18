@@ -201,7 +201,8 @@ export async function getClientReport(token: string): Promise<ClientReport | nul
     campaign: { name: string; meta_campaign_id: string; status: string; effective_status: string; delivery_status?: string; lifetime_reach: number; last_synced_at: string | null;
       start_time?: string | null; end_time?: string | null; lifetime_budget?: number | string | null; daily_budget?: number | string | null; currency?: string;
     };
-    daily: { date: string; spend_usd: number; impressions: number; reach: number; clicks: number; link_clicks: number; messages: number; engagement: number }[];
+    daily: { date: string; spend_usd: number; impressions: number; reach: number; clicks: number; link_clicks: number; messages: number; engagement: number;
+      results?: number | null; result_indicator?: string | null; purchases?: number; purchase_value?: number | string }[];
     period_reach: Record<string, { reach: number }>;
   };
   const periodReach: ClientReport["periodReach"] = {};
@@ -233,6 +234,10 @@ export async function getClientReport(token: string): Promise<ClientReport | nul
       linkClicks: num(r.link_clicks),
       messages: num(r.messages),
       engagement: num(r.engagement),
+      results: r.results === null || r.results === undefined ? null : num(r.results),
+      resultIndicator: typeof r.result_indicator === "string" ? r.result_indicator : null,
+      purchases: num(r.purchases),
+      purchaseValue: num(r.purchase_value),
     })),
     periodReach,
     today: new Intl.DateTimeFormat("en-CA", { timeZone: REPORT_TIME_ZONE }).format(new Date()),

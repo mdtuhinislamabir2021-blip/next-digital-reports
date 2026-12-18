@@ -13,8 +13,8 @@ import {
   adminFromRequest, db, graphGet, graphList, json, MetaError, timingSafeEqual, GRAPH,
 } from "../_shared/server.ts";
 import {
-  addDays, campaignSchedule, dailyInsightsUrl, DELIVERY_FIELDS, deliveryStatus, isTokenError, parseDailyInsight, periodRanges, periodReachUrl,
-  REPORT_TIME_ZONE, sameAdAccount, todayIn, type DailyRow, type DeliveryInput,
+  addDays, campaignSchedule, dailyInsightsUrl, DELIVERY_FIELDS, deliveryStatus, isTokenError, parseDailyInsight, parseResults, periodRanges, periodReachUrl,
+  REPORT_TIME_ZONE, RESULT_FIELDS, sameAdAccount, todayIn, type DailyRow, type DeliveryInput,
 } from "../_shared/meta.ts";
 
 const MAX_CAMPAIGNS = 200;
@@ -84,6 +84,22 @@ Deno.serve(async (req) => {
       const rows = (await graphList<Record<string, unknown>>(dailyInsightsUrl(c.meta_campaign_id, since, today), token))
         .map(parseDailyInsight).filter((r): r is DailyRow => r !== null);
 
+      // Ads Manager's own "Results" per day. Optional: if Meta refuses the
+      // field, the rest of the sync still saves and results stay empty.
+      const results = new Map<string, { value: number; indicator: string | null }>();
+      let resultsOk = false;
+      try {
+        const rr = await graphList<Record<string, unknown>>(dailyInsightsUrl(c.meta_campaign_id, since, today, RESULT_FIELDS), token);
+        for (const r of rr) {
+          const date = String(r.date_start ?? "");
+          const parsed = parseResults(r.results);
+          if (/^\d{4}-\d{2}-\d{2}$/.test(date) && parsed) results.set(date, parsed);
+        }
+        resultsOk = true;
+      } catch (e) {
+        if (e instanceof MetaError && isTokenError(e.meta)) throw e;
+      }
+
       const ranges = periodRanges(today);
       const reach: { period: string; reach: number; frequency: number }[] = [];
       for (const [period, range] of Object.entries(ranges)) {
@@ -96,12 +112,15 @@ Deno.serve(async (req) => {
         for (const d of rows) {
           await tx`
             insert into public.campaign_insights_daily
-              (campaign_id, date, spend_usd, impressions, reach, clicks, link_clicks, messages, engagement)
-            values (${c.id}, ${d.date}, ${d.spend}, ${d.impressions}, ${d.reach}, ${d.clicks}, ${d.link_clicks}, ${d.messages}, ${d.engagement})
+              (campaign_id, date, spend_usd, impressions, reach, clicks, link_clicks, messages, engagement,
+               purchases, purchase_value, results, result_indicator)
+            values (${c.id}, ${d.date}, ${d.spend}, ${d.impressions}, ${d.reach}, ${d.clicks}, ${d.link_clicks}, ${d.messages}, ${d.engagement},
+               ${d.purchases}, ${d.purchase_value}, ${resultsOk ? (results.get(d.date)?.value ?? 0) : null}, ${results.get(d.date)?.indicator ?? null})
             on conflict (campaign_id, date) do update set
               spend_usd = excluded.spend_usd, impressions = excluded.impressions, reach = excluded.reach,
               clicks = excluded.clicks, link_clicks = excluded.link_clicks, messages = excluded.messages,
-              engagement = excluded.engagement`;
+              engagement = excluded.engagement, purchases = excluded.purchases, purchase_value = excluded.purchase_value,
+              results = excluded.results, result_indicator = excluded.result_indicator`;
         }
         for (const p of reach) {
           await tx`

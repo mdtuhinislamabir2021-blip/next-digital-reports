@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  CalendarCheck, CalendarClock, CalendarRange, Clock, Wallet, DollarSign, Eye, Heart, Link2, MessageCircle, MousePointerClick, Percent, RefreshCw, Tag, TrendingUp, Users,
+  CalendarCheck, CalendarClock, CalendarRange, Clock, ShoppingBag, Wallet, Banknote, DollarSign, Eye, Heart, Link2, MessageCircle, MousePointerClick, Percent, RefreshCw, Tag, TrendingUp, Users,
 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
@@ -9,7 +9,7 @@ import { BrandMessageBand } from "@/components/Brand";
 import { ClientShell } from "@/components/layout/ClientShell";
 import { InstallAppButton } from "@/components/InstallAppButton";
 import { cn, StatusBadge } from "@/components/ui";
-import { computeTotals, fmt } from "@/lib/metrics";
+import { campaignResultIndicator, computeTotals, dayResults, fmt, resultLabel } from "@/lib/metrics";
 import type { DailyInsight } from "@/lib/types";
 
 /**
@@ -50,7 +50,7 @@ const PERIODS: { key: PeriodKey; label: string; days: number }[] = [
 ];
 const SERIES = [
   { key: "spendUsd", label: "খরচ", format: fmt.usd },
-  { key: "messages", label: "মেসেজ", format: fmt.int },
+  { key: "results", label: "রেজাল্ট", format: fmt.int },
   { key: "linkClicks", label: "লিংক ক্লিক", format: fmt.int },
   { key: "impressions", label: "ইম্প্রেশন", format: fmt.int },
 ] as const;
@@ -160,7 +160,12 @@ export function ReportView({ data, banner = false }: { data: ReportData; banner?
 
   const rows = useMemo(() => daily.filter((r) => r.date >= range.from && r.date <= range.to), [daily, range]);
   // "Today" is one bar, so the chart shows the last 14 days for context.
-  const chartRows = period === "today" ? daily.filter((r) => r.date >= addDays(today, -13) && r.date <= today) : rows;
+  const chartRows = (period === "today" ? daily.filter((r) => r.date >= addDays(today, -13) && r.date <= today) : rows)
+    .map((r) => ({ ...r, results: dayResults(r) }));
+  // What Ads Manager counts as a "result" for this campaign (messages, purchases, ...).
+  const result = resultLabel(campaignResultIndicator(daily));
+  const isMessages = result.unit === "মেসেজ";
+  const seriesLabel = (s: (typeof SERIES)[number]) => (s.key === "results" ? result.label : s.label);
 
   // Reach can't be added up across days, so only Meta's own per-period
   // numbers are shown. A custom range has no such number.
@@ -178,18 +183,30 @@ export function ReportView({ data, banner = false }: { data: ReportData; banner?
   const updated = campaign.lastSyncedAt ? `আপডেট: ${fmt.dateTime(campaign.lastSyncedAt)}` : "এখনো আপডেট হয়নি";
   const hero = [
     { label: "মোট বিজ্ঞাপন খরচ (USD)", value: fmt.usd(t.spendUsd), icon: DollarSign, sub: undefined as string | undefined },
-    { label: "মেসেজ (রেজাল্ট)", value: fmt.int(t.messages), icon: MessageCircle, sub: undefined },
+    { label: `রেজাল্ট: ${result.label}`, value: fmt.int(t.results), icon: isMessages ? MessageCircle : result.unit === "পারচেজ" ? ShoppingBag : TrendingUp, sub: undefined },
     {
-      // Ads Manager's "Cost per result" for message campaigns: spend ÷ messages.
-      label: "প্রতি মেসেজের খরচ (Cost per result)",
-      value: t.messages ? fmt.usd(t.spendUsd / t.messages) : "—",
+      // Ads Manager's "Cost per result": spend ÷ results.
+      label: `প্রতি ${result.unit}-এর খরচ (Cost per result)`,
+      value: t.results ? fmt.usd(t.spendUsd / t.results) : "—",
       icon: Tag,
-      sub: !t.messages ? "এই সময়ে এখনো কোনো মেসেজ আসেনি"
-        : t.spendUsd / t.messages < 1 ? `প্রতিটি মেসেজ প্রায় ${Math.round((t.spendUsd / t.messages) * 100)} সেন্টে`
-        : "খরচ ÷ মেসেজের সংখ্যা",
+      sub: !t.results ? `এই সময়ে এখনো কোনো ${result.unit} আসেনি`
+        : t.spendUsd / t.results < 1 ? `প্রতিটি ${result.unit} প্রায় ${Math.round((t.spendUsd / t.results) * 100)} সেন্টে`
+        : `খরচ ÷ ${result.unit}-এর সংখ্যা`,
     },
   ];
+  const currency = campaign.currency || "USD";
+  const extra = [
+    ...(t.purchases > 0 || result.unit === "পারচেজ"
+      ? [
+          { label: "পারচেজ", value: fmt.int(t.purchases), icon: ShoppingBag, hint: "ওয়েবসাইট বা শপে কতগুলো কেনাকাটা হয়েছে" },
+          { label: "পারচেজ ভ্যালু", value: money(t.purchaseValue, currency), icon: Banknote, hint: "কেনাকাটার মোট দাম (Meta-র হিসাবে)" },
+          { label: "ROAS", value: t.spendUsd && t.purchaseValue ? `${(t.purchaseValue / t.spendUsd).toFixed(2)}x` : "—", icon: TrendingUp, hint: "প্রতি ১ ডলার খরচে কত টাকার বিক্রি" },
+        ]
+      : []),
+    ...(!isMessages && t.messages > 0 ? [{ label: "মেসেজ", value: fmt.int(t.messages), icon: MessageCircle, hint: "নতুন মেসেজ কথোপকথন" }] : []),
+  ];
   const kpis = [
+    ...extra,
     { label: "রিচ", value: reach === null ? "—" : fmt.int(reach), icon: Users, hint: "কতজন মানুষ বিজ্ঞাপন দেখেছে" },
     { label: "ইম্প্রেশন", value: fmt.int(t.impressions), icon: Eye, hint: "মোট কতবার বিজ্ঞাপন দেখানো হয়েছে" },
     { label: "এনগেজমেন্ট", value: fmt.int(t.engagement), icon: Heart, hint: "লাইক, কমেন্ট, শেয়ার, ক্লিক" },
@@ -263,9 +280,9 @@ export function ReportView({ data, banner = false }: { data: ReportData; banner?
 
           <p className="mt-8 rounded-xl border border-brand/20 bg-brand/[.06] px-4 py-3 text-sm leading-relaxed text-zinc-200">
             <span className="font-semibold text-white">{periodText}</span>{" "}
-            {t.spendUsd > 0 || t.messages > 0
-              ? <>{fmt.usd(t.spendUsd)} খরচে <b className="text-white">{fmt.int(t.messages)}টি মেসেজ</b> এসেছে{t.messages ? <>, প্রতিটি মেসেজের খরচ <b className="text-white">{fmt.usd(t.spendUsd / t.messages)}</b></> : null}।</>
-              : <>এখনো কোনো খরচ বা মেসেজ হয়নি।</>}
+            {t.spendUsd > 0 || t.results > 0
+              ? <>{fmt.usd(t.spendUsd)} খরচে <b className="text-white">{fmt.int(t.results)}টি {result.unit}</b> এসেছে{t.results ? <>, প্রতিটি {result.unit}-এর খরচ <b className="text-white">{fmt.usd(t.spendUsd / t.results)}</b></> : null}।</>
+              : <>এখনো কোনো খরচ বা {result.unit} হয়নি।</>}
             {period === "today" && <span className="text-zinc-400"> আজকের সংখ্যা প্রতি ঘণ্টায় আপডেট হয়।</span>}
           </p>
           <div className="mt-3 grid gap-3 sm:grid-cols-3">
@@ -303,7 +320,7 @@ export function ReportView({ data, banner = false }: { data: ReportData; banner?
                     onClick={() => setSeries(s)}
                     className={cn("h-8 rounded-full px-3 text-xs font-semibold ring-1 transition", series.key === s.key ? "bg-brand text-white ring-brand" : "text-zinc-400 ring-white/10 hover:text-white")}
                   >
-                    {s.label}
+                    {seriesLabel(s)}
                   </button>
                 ))}
               </div>
@@ -321,7 +338,7 @@ export function ReportView({ data, banner = false }: { data: ReportData; banner?
                       cursor={{ fill: "rgba(255,255,255,.04)" }}
                       contentStyle={{ background: "#121821", border: "1px solid rgba(255,255,255,.1)", borderRadius: 12 }}
                       labelFormatter={(l) => fmt.date(String(l))}
-                      formatter={(v) => [series.format(Number(v)), series.label]}
+                      formatter={(v) => [series.format(Number(v)), seriesLabel(series)]}
                     />
                     <Bar dataKey={series.key} fill="#E30613" radius={[4, 4, 0, 0]} maxBarSize={28} />
                   </BarChart>
@@ -339,7 +356,7 @@ export function ReportView({ data, banner = false }: { data: ReportData; banner?
                 <table className="w-full text-right sm:min-w-[640px] text-sm">
                   <thead>
                     <tr className="border-b border-white/[.07] text-xs text-zinc-500">
-                      {["তারিখ", "খরচ", "মেসেজ", "প্রতি মেসেজ", "রিচ", "ইম্প্রেশন", "এনগেজমেন্ট"].map((h, i) => (
+                      {["তারিখ", "খরচ", result.label, `প্রতি ${result.unit}`, "রিচ", "ইম্প্রেশন", "এনগেজমেন্ট"].map((h, i) => (
                         <th key={h} className={cn("px-3 py-2.5 font-medium first:pl-0 first:text-left last:pr-0", i > 3 && "hidden sm:table-cell")}>{h}</th>
                       ))}
                     </tr>
@@ -349,8 +366,8 @@ export function ReportView({ data, banner = false }: { data: ReportData; banner?
                       <tr key={r.date} className="text-zinc-300">
                         <td className="text-white">{fmt.shortDate(r.date)}</td>
                         <td>{fmt.usd(r.spendUsd)}</td>
-                        <td>{fmt.int(r.messages)}</td>
-                        <td>{r.messages ? fmt.usd(r.spendUsd / r.messages) : "—"}</td>
+                        <td>{fmt.int(dayResults(r))}</td>
+                        <td>{dayResults(r) ? fmt.usd(r.spendUsd / dayResults(r)) : "—"}</td>
                         <td className="hidden sm:table-cell">{fmt.int(r.reach)}</td>
                         <td className="hidden sm:table-cell">{fmt.int(r.impressions)}</td>
                         <td className="hidden sm:table-cell">{fmt.int(r.engagement)}</td>

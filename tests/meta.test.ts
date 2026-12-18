@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   actionValue, addDays, campaignPageId, campaignSchedule, dailyInsightsUrl, deliveryStatus, isTokenError, MESSAGES_ACTION, parseDailyInsight, periodRanges,
-  periodReachUrl, sameAdAccount, todayIn, hmacSha256Hex,
+  periodReachUrl, sameAdAccount, todayIn, hmacSha256Hex, parseResults, purchaseStats,
 } from "../supabase/functions/_shared/meta.ts";
 
 test("daily insight row is parsed from Meta's format", () => {
@@ -15,11 +15,11 @@ test("daily insight row is parsed from Meta's format", () => {
       { action_type: "post_engagement", value: "61" },
     ],
   });
-  assert.deepEqual(r, { date: "2026-12-10", spend: 12.35, impressions: 1500, reach: 900, clicks: 40, link_clicks: 22, messages: 7, engagement: 61 });
+  assert.deepEqual(r, { date: "2026-12-10", spend: 12.35, impressions: 1500, reach: 900, clicks: 40, link_clicks: 22, messages: 7, engagement: 61, purchases: 0, purchase_value: 0 });
 });
 
 test("missing or bad values become zero, bad dates are dropped", () => {
-  assert.deepEqual(parseDailyInsight({ date_start: "2026-12-11" }), { date: "2026-12-11", spend: 0, impressions: 0, reach: 0, clicks: 0, link_clicks: 0, messages: 0, engagement: 0 });
+  assert.deepEqual(parseDailyInsight({ date_start: "2026-12-11" }), { date: "2026-12-11", spend: 0, impressions: 0, reach: 0, clicks: 0, link_clicks: 0, messages: 0, engagement: 0, purchases: 0, purchase_value: 0 });
   assert.equal(parseDailyInsight({ date_start: "yesterday" }), null);
   assert.equal(actionValue("nope", MESSAGES_ACTION), 0);
   assert.equal(actionValue([{ action_type: MESSAGES_ACTION, value: "-3" }], MESSAGES_ACTION), 0);
@@ -114,4 +114,27 @@ test("campaignSchedule: ad set budgets and end dates", () => {
   // One ad set with no end date: the campaign has no end date.
   const open = campaignSchedule({ adsets: { data: [{ effective_status: "ACTIVE", end_time: "2026-12-10T00:00:00Z" }, { effective_status: "ACTIVE" }] } });
   assert.equal(open.end, null);
+});
+
+test("Ads Manager results field is read (default attribution window first)", () => {
+  assert.deepEqual(
+    parseResults([{ indicator: "actions:offsite_conversion.fb_pixel_purchase", values: [{ value: "3", attribution_windows: ["1d_view"] }, { value: "5", attribution_windows: ["default"] }] }]),
+    { value: 5, indicator: "actions:offsite_conversion.fb_pixel_purchase" },
+  );
+  assert.deepEqual(parseResults([{ indicator: "actions:onsite_conversion.messaging_conversation_started_7d", values: [{ value: "12" }] }]),
+    { value: 12, indicator: "actions:onsite_conversion.messaging_conversation_started_7d" });
+  assert.equal(parseResults(undefined), null);
+  assert.equal(parseResults([]), null);
+  assert.deepEqual(parseResults([{ indicator: 5, values: "x" }]), { value: 0, indicator: null });
+});
+
+test("purchases use Ads Manager's omni_purchase first, with their value", () => {
+  const actions = [{ action_type: "offsite_conversion.fb_pixel_purchase", value: "2" }, { action_type: "omni_purchase", value: "3" }];
+  const values = [{ action_type: "omni_purchase", value: "45.5" }, { action_type: "offsite_conversion.fb_pixel_purchase", value: "30" }];
+  assert.deepEqual(purchaseStats(actions, values), { purchases: 3, value: 45.5 });
+  assert.deepEqual(purchaseStats([{ action_type: "purchase", value: "1" }], undefined), { purchases: 1, value: 0 });
+  assert.deepEqual(purchaseStats(undefined, undefined), { purchases: 0, value: 0 });
+  const r = parseDailyInsight({ date_start: "2026-12-18", actions, action_values: values });
+  assert.equal(r?.purchases, 3);
+  assert.equal(r?.purchase_value, 45.5);
 });
