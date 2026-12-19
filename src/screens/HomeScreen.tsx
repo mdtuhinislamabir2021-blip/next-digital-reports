@@ -1,5 +1,20 @@
 import {
   AppWindow,
+  Check,
+  Crosshair,
+  FlaskConical,
+  Gauge,
+  GraduationCap,
+  Home,
+  MessageCircle,
+  Repeat,
+  Scissors,
+  Shirt,
+  ShoppingBag,
+  Sofa,
+  UtensilsCrossed,
+  Wrench,
+  X,
   ArrowRight,
   ArrowUpRight,
   BadgeCheck,
@@ -17,6 +32,7 @@ import {
 } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
+import { AuditForm } from "@/components/home/AuditForm";
 import { HomeHeader } from "@/components/home/HomeHeader";
 import { BRAND, facebookLink, messengerLink, whatsappLink } from "@/lib/brand";
 import { siteUrl } from "@/lib/site";
@@ -25,10 +41,11 @@ import { siteUrl } from "@/lib/site";
 
 const NAV = [
   { href: "#services", label: "সার্ভিস" },
+  { href: "#facebook-ads", label: "Facebook অ্যাড" },
   { href: "#reports", label: "লাইভ রিপোর্ট" },
   { href: "#process", label: "কাজের ধাপ" },
+  { href: "#audit", label: "ফ্রি অডিট" },
   { href: "#faq", label: "প্রশ্নোত্তর" },
-  { href: "#contact", label: "যোগাযোগ" },
 ];
 
 const SERVICES = [
@@ -66,9 +83,40 @@ const SERVICES = [
 
 const TRUST = [
   { icon: BadgeCheck, label: "সব সংখ্যা সরাসরি Meta থেকে" },
-  { icon: Clock, label: "রিপোর্ট প্রতি ঘণ্টায় আপডেট" },
+  { icon: Clock, label: "রিপোর্ট খুললেই লাইভ আপডেট" },
   { icon: ShieldCheck, label: "প্রতিটি ক্লায়েন্টের আলাদা নিরাপদ লিংক" },
   { icon: Languages, label: "বাংলায় সাপোর্ট" },
+];
+
+/** What Facebook ads management includes (our core service). */
+const ADS_INCLUDED = [
+  { icon: Crosshair, title: "সঠিক অডিয়েন্স", text: "বয়স, এলাকা, আগ্রহ আর আগের কাস্টমার দেখে ঠিক মানুষদের কাছে বিজ্ঞাপন পৌঁছাই।" },
+  { icon: MessageCircle, title: "মেসেজ ক্যাম্পেইন", text: "Messenger আর WhatsApp-এ সরাসরি কাস্টমারের মেসেজ আনার ক্যাম্পেইন।" },
+  { icon: ShoppingBag, title: "সেলস ক্যাম্পেইন", text: "ওয়েবসাইটে বিক্রির জন্য Pixel ও Conversions API সেটআপ, যাতে প্রতিটি পারচেজ গোনা হয়।" },
+  { icon: Repeat, title: "রিটার্গেটিং", text: "যারা পেজ বা সাইট দেখে চলে গেছে, তাদের আবার বিজ্ঞাপন দেখিয়ে ফিরিয়ে আনি।" },
+  { icon: FlaskConical, title: "ক্রিয়েটিভ টেস্টিং", text: "একাধিক ছবি, ভিডিও আর লেখা পরীক্ষা করে যেটা ভালো চলে সেটায় বাজেট বাড়াই।" },
+  { icon: Gauge, title: "প্রতিদিন দেখাশোনা", text: "খরচ, রেজাল্ট আর প্রতি রেজাল্টের খরচ রোজ দেখে দরকার মতো বদলাই।" },
+];
+
+/** Kinds of businesses we run ads for. */
+const INDUSTRIES = [
+  { icon: ShoppingBag, label: "অনলাইন শপ ও ই-কমার্স" },
+  { icon: Shirt, label: "ফ্যাশন ও পোশাক" },
+  { icon: Scissors, label: "বিউটি, সেলুন ও হেয়ার কেয়ার" },
+  { icon: Sofa, label: "ফার্নিচার ও ইন্টেরিয়র" },
+  { icon: UtensilsCrossed, label: "রেস্টুরেন্ট ও খাবার" },
+  { icon: GraduationCap, label: "শিক্ষা ও কোচিং" },
+  { icon: Home, label: "রিয়েল এস্টেট" },
+  { icon: Wrench, label: "সার্ভিস ব্যবসা" },
+];
+
+/** How we work, compared with what clients usually get. Only things we really do. */
+const COMPARE = [
+  { topic: "বিজ্ঞাপনের হিসাব", usual: "সপ্তাহ শেষে কয়েকটা স্ক্রিনশট", us: "নিজের লাইভ রিপোর্ট লিংক, যেকোনো সময়" },
+  { topic: "সংখ্যার উৎস", usual: "হাতে বানানো রিপোর্ট", us: "সরাসরি Meta থেকে, কেউ বদলাতে পারে না" },
+  { topic: "রেজাল্ট বোঝা", usual: "শুধু রিচ আর লাইক", us: "Ads Manager-এর মতোই রেজাল্ট: মেসেজ, পারচেজ, প্রতি রেজাল্টের খরচ" },
+  { topic: "ভাষা", usual: "ইংরেজি টার্ম, জটিল চার্ট", us: "সহজ বাংলায়, ফোনে দেখার মতো করে" },
+  { topic: "তথ্যের নিরাপত্তা", usual: "সবার জন্য একই শেয়ার করা ফাইল", us: "প্রতিটি ক্লায়েন্টের আলাদা লিংক আর আইডি" },
 ];
 
 const REPORT_POINTS = [
@@ -91,7 +139,7 @@ const FAQ = [
   },
   {
     q: "রিপোর্টের তথ্য কি সঠিক?",
-    a: "হ্যাঁ। সব সংখ্যা সরাসরি Meta (Facebook)-এর সিস্টেম থেকে আসে এবং প্রতি ঘণ্টায় নিজে থেকে আপডেট হয়। আমরা হাতে কোনো সংখ্যা বসাই না।",
+    a: "হ্যাঁ। সব সংখ্যা সরাসরি Meta (Facebook)-এর সিস্টেম থেকে আসে। রিপোর্ট খুললেই সেই মুহূর্তের সংখ্যা Facebook থেকে আনা হয়, আর খোলা থাকলে প্রতি মিনিটে আপডেট হয়। আমরা হাতে কোনো সংখ্যা বসাই না।",
   },
   {
     q: "অন্য কেউ কি আমার রিপোর্ট দেখতে পারবে?",
@@ -100,6 +148,22 @@ const FAQ = [
   {
     q: "আপনারা কী কী সার্ভিস দেন?",
     a: "Facebook বিজ্ঞাপন, গ্রাফিক্স ডিজাইন, ওয়েবসাইট তৈরি, ওয়েব অ্যাপ তৈরি এবং কন্টেন্ট লেখা। একটা বা একাধিক সার্ভিস একসাথে নিতে পারেন।",
+  },
+  {
+    q: "বিজ্ঞাপন শুরু করলে কত দিনে ফল পাব?",
+    a: "সাধারণত বিজ্ঞাপন চালুর পর Meta-র রিভিউ শেষ হলেই মেসেজ বা ভিজিট আসা শুরু হয়। তবে প্রথম কয়েক দিন Meta নিজে শিখতে থাকে (লার্নিং পিরিয়ড), তাই খরচ আর রেজাল্ট কিছুদিন পর স্থির হয়। আমরা এই সময়টা বেশি খেয়াল রাখি।",
+  },
+  {
+    q: "আমার পেজের পাসওয়ার্ড দিতে হবে?",
+    a: "না, কখনোই না। Meta Business-এ আমাদের পার্টনার হিসেবে অ্যাক্সেস দিলেই হয়। পেজ আর অ্যাড অ্যাকাউন্টের মালিক সবসময় আপনিই থাকবেন, চাইলে যেকোনো সময় অ্যাক্সেস সরিয়ে নিতে পারবেন।",
+  },
+  {
+    q: "বিজ্ঞাপনের বাজেট আর সার্ভিস চার্জ কি আলাদা?",
+    a: "হ্যাঁ। বিজ্ঞাপনের বাজেট খরচ হয় সরাসরি Meta-তে, আর তার প্রতিটি টাকার হিসাব আপনি লাইভ রিপোর্টে দেখেন। আমাদের সার্ভিস চার্জ কাজের পরিমাণ অনুযায়ী, যা শুরুতেই পরিষ্কার জানিয়ে দেওয়া হয়।",
+  },
+  {
+    q: "ফ্রি অডিটে কী দেখা হয়?",
+    a: "আপনার পেজ, আগের বিজ্ঞাপন (থাকলে) আর ব্যবসার লক্ষ্য দেখে আমরা বলি কোথায় টাকা নষ্ট হচ্ছে, কোন ধরনের ক্যাম্পেইন আপনার জন্য ভালো আর শুরু করতে কত বাজেট লাগতে পারে।",
   },
   {
     q: "কাজ শুরু করতে কী করতে হবে?",
@@ -273,14 +337,14 @@ export function HomeScreen() {
                 Facebook বিজ্ঞাপন, ডিজাইন, ওয়েবসাইট, ওয়েব অ্যাপ আর কন্টেন্ট, সব এক টিমের কাছে। আর বিজ্ঞাপনের প্রতিটি টাকার হিসাব দেখুন নিজের লাইভ রিপোর্টে।
               </p>
               <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+                <a href="#audit" className={btnPrimary}>
+                  ফ্রি অ্যাড অডিট নিন <ArrowRight className="h-4 w-4" />
+                </a>
                 {wa && (
-                  <a href={wa} target="_blank" rel="noopener noreferrer" className={btnPrimary}>
-                    <WhatsAppIcon className="h-5 w-5" /> ফ্রি পরামর্শ নিন
+                  <a href={wa} target="_blank" rel="noopener noreferrer" className={btnGhost}>
+                    <WhatsAppIcon className="h-5 w-5" /> WhatsApp-এ কথা বলুন
                   </a>
                 )}
-                <a href="#services" className={btnGhost}>
-                  সার্ভিসগুলো দেখুন <ArrowRight className="h-4 w-4" />
-                </a>
               </div>
             </div>
             <ReportMockup />
@@ -343,6 +407,38 @@ export function HomeScreen() {
           </div>
         </section>
 
+        {/* Facebook ads deep dive */}
+        <section id="facebook-ads" className="scroll-mt-20 border-t border-white/5 bg-white/[.015]">
+          <div className={container + " py-20 sm:py-28"}>
+            <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+              <SectionHead eyebrow="Facebook বিজ্ঞাপন" title="শুধু বুস্ট না, পুরো ক্যাম্পেইন ম্যানেজমেন্ট" text="পোস্ট বুস্ট করলে টাকা যায়, কাস্টমার আসে না। আমরা Ads Manager দিয়ে লক্ষ্য ধরে ক্যাম্পেইন চালাই, যাতে প্রতিটি টাকা কাজে লাগে।" />
+              <a href="#audit" className={btnGhost + " w-fit shrink-0"}>ফ্রি অডিট নিন <ArrowRight className="h-4 w-4" /></a>
+            </div>
+            <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {ADS_INCLUDED.map(({ icon: Icon, title, text }) => (
+                <article key={title} className="reveal flex gap-4 rounded-2xl border border-white/[.08] bg-ink-950 p-6">
+                  <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand/10 text-brand ring-1 ring-brand/20"><Icon className="h-5 w-5" /></span>
+                  <div>
+                    <h3 className="text-lg font-bold">{title}</h3>
+                    <p className="mt-1.5 text-sm leading-relaxed text-zinc-400">{text}</p>
+                  </div>
+                </article>
+              ))}
+            </div>
+
+            <div className="mt-16">
+              <h3 className="text-center text-sm font-semibold uppercase tracking-wider text-zinc-500">যে ধরনের ব্যবসার জন্য কাজ করি</h3>
+              <ul className="mt-6 flex flex-wrap justify-center gap-3">
+                {INDUSTRIES.map(({ icon: Icon, label }) => (
+                  <li key={label} className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[.03] px-4 py-2.5 text-sm font-medium text-zinc-200">
+                    <Icon className="h-4 w-4 text-brand" /> {label}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </section>
+
         {/* Live report spotlight */}
         <section id="reports" className="scroll-mt-20 border-y border-white/5 bg-gradient-to-b from-ink-900 to-ink-950">
           <div className={container + " grid items-center gap-14 py-20 sm:py-28 lg:grid-cols-2"}>
@@ -364,6 +460,30 @@ export function HomeScreen() {
           </div>
         </section>
 
+        {/* Comparison */}
+        <section aria-labelledby="compare-title" className={container + " py-20 sm:py-28"}>
+          <div className="max-w-2xl">
+            <Eyebrow>পার্থক্য</Eyebrow>
+            <h2 id="compare-title" className="mt-3 text-3xl font-bold leading-tight tracking-tight sm:text-4xl">অন্যদের সাথে আমাদের পার্থক্য</h2>
+          </div>
+          <div className="mt-10 overflow-hidden rounded-2xl border border-white/[.08]">
+            <div className="hidden grid-cols-[1fr_1.2fr_1.4fr] bg-white/[.04] text-sm font-semibold sm:grid">
+              <span className="px-6 py-4 text-zinc-400">বিষয়</span>
+              <span className="px-6 py-4 text-zinc-400">সাধারণত যা পান</span>
+              <span className="bg-brand/10 px-6 py-4 text-white">{BRAND.name}-এ</span>
+            </div>
+            <ul className="divide-y divide-white/[.06]">
+              {COMPARE.map((c) => (
+                <li key={c.topic} className="grid gap-2 px-6 py-5 sm:grid-cols-[1fr_1.2fr_1.4fr] sm:gap-0 sm:p-0">
+                  <span className="font-semibold sm:px-6 sm:py-5">{c.topic}</span>
+                  <span className="flex items-start gap-2 text-sm text-zinc-500 sm:px-6 sm:py-5"><X className="mt-0.5 h-4 w-4 shrink-0 text-zinc-600" /> {c.usual}</span>
+                  <span className="flex items-start gap-2 text-sm text-zinc-200 sm:bg-brand/[.06] sm:px-6 sm:py-5"><Check className="mt-0.5 h-4 w-4 shrink-0 text-brand" /> {c.us}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
         {/* Process */}
         <section id="process" className={container + " scroll-mt-20 py-20 sm:py-28"}>
           <SectionHead eyebrow="কাজের ধাপ" title="সহজ চারটি ধাপে কাজ শুরু" />
@@ -377,6 +497,23 @@ export function HomeScreen() {
               </li>
             ))}
           </ol>
+        </section>
+
+        {/* Free audit */}
+        <section id="audit" className="scroll-mt-20 border-t border-white/5 bg-gradient-to-b from-ink-900 to-ink-950">
+          <div className={container + " grid gap-12 py-20 sm:py-28 lg:grid-cols-[.85fr_1.15fr]"}>
+            <div>
+              <SectionHead eyebrow="ফ্রি অ্যাড অডিট" title="আপনার বিজ্ঞাপনে কোথায় টাকা নষ্ট হচ্ছে, জেনে নিন" text="কয়েকটা তথ্য দিন। আমরা আপনার পেজ আর লক্ষ্য দেখে পরামর্শ দেব, কোনো খরচ বা বাধ্যবাধকতা ছাড়া।" />
+              <ul className="mt-8 space-y-3">
+                {["কোন ক্যাম্পেইন আপনার ব্যবসার জন্য ঠিক", "শুরু করতে কত বাজেট লাগতে পারে", "আগের বিজ্ঞাপনে কী ভুল হচ্ছিল (থাকলে)", "কাস্টমার পর্যন্ত পৌঁছানোর পরিকল্পনা"].map((t) => (
+                  <li key={t} className="flex items-center gap-3 text-[15px] text-zinc-300">
+                    <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand/15 text-brand"><Check className="h-3.5 w-3.5" /></span> {t}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <AuditForm />
+          </div>
         </section>
 
         {/* FAQ */}
@@ -424,13 +561,23 @@ export function HomeScreen() {
       </main>
 
       {wa && (
-        <a href={wa} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp-এ মেসেজ দিন" className="fixed bottom-5 right-5 z-40 inline-flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-[0_12px_30px_-8px_rgba(37,211,102,.7)] transition hover:scale-105 [padding-bottom:env(safe-area-inset-bottom)]">
+        <a href={wa} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp-এ মেসেজ দিন" className="fixed bottom-5 right-5 z-40 hidden h-14 w-14 sm:inline-flex items-center justify-center rounded-full bg-[#25D366] text-white shadow-[0_12px_30px_-8px_rgba(37,211,102,.7)] transition hover:scale-105 [padding-bottom:env(safe-area-inset-bottom)]">
           <WhatsAppIcon className="h-7 w-7" />
         </a>
       )}
 
+      {/* Mobile action bar */}
+      <div className="fixed inset-x-0 bottom-0 z-40 flex gap-2 border-t border-white/10 bg-ink-950/95 px-4 pb-[max(.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur sm:hidden">
+        <a href="#audit" className="inline-flex h-12 flex-1 items-center justify-center rounded-xl bg-brand text-[15px] font-semibold text-white">ফ্রি অডিট</a>
+        {wa && (
+          <a href={wa} target="_blank" rel="noopener noreferrer" className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-[#25D366] text-[15px] font-semibold text-white">
+            <WhatsAppIcon className="h-5 w-5" /> WhatsApp
+          </a>
+        )}
+      </div>
+
       {/* Footer */}
-      <footer className="border-t border-white/5 bg-black/40">
+      <footer className="border-t border-white/5 bg-black/40 pb-20 sm:pb-0">
         <div className={container + " grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr]"}>
           <div>
             <Logo className="!h-9" />
