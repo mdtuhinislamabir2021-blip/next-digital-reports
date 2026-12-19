@@ -16,7 +16,23 @@ export const BRAND = {
   facebookPageUrl: "https://www.facebook.com/NextDigital.xyz",
   /** WhatsApp number with country code, digits only, e.g. 8801XXXXXXXXX */
   whatsappNumber: "8801789243095",
+  /** Office address, as the owner gave it. */
+  address: {
+    street: "Shop No. 05, 2nd Floor, Prime Tower, Beside ARK Hospital & Azampur CNG Pump",
+    area: "Azampur, Uttara",
+    city: "Dhaka",
+    postalCode: "1230",
+    country: "BD",
+  },
 } as const;
+
+/** The office address on one or two lines. */
+export const addressLines = () => [BRAND.address.street, `${BRAND.address.area}, ${BRAND.address.city}-${BRAND.address.postalCode}, Bangladesh`];
+
+/** Google Maps search for the office. */
+export function mapsLink(): string {
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("Prime Tower, Azampur, Uttara, Dhaka 1230")}`;
+}
 
 export function whatsappLink(text?: string): string | null {
   const n = BRAND.whatsappNumber.replace(/\D/g, "");

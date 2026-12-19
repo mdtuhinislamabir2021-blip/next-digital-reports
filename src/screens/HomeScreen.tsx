@@ -1,13 +1,7 @@
 import {
-  AppWindow,
   Check,
-  Crosshair,
-  FlaskConical,
-  Gauge,
   GraduationCap,
   Home,
-  MessageCircle,
-  Repeat,
   Scissors,
   Shirt,
   ShoppingBag,
@@ -16,23 +10,19 @@ import {
   Wrench,
   X,
   ArrowRight,
-  ArrowUpRight,
   BadgeCheck,
   BarChart3,
   Clock,
-  Globe,
   Languages,
   Link2,
-  Megaphone,
-  Palette,
-  PenLine,
   Plus,
   ShieldCheck,
   Smartphone,
 } from "lucide-react";
-import { Logo } from "@/components/ui/Logo";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { AuditForm } from "@/components/home/AuditForm";
+import { OfficeCard, SiteActions, SiteFooter } from "@/components/home/SiteChrome";
+import { SERVICES, serviceBySlug } from "@/lib/services";
 import { HomeHeader } from "@/components/home/HomeHeader";
 import { BRAND, facebookLink, messengerLink, whatsappLink } from "@/lib/brand";
 import { siteUrl } from "@/lib/site";
@@ -48,38 +38,6 @@ const NAV = [
   { href: "#faq", label: "প্রশ্নোত্তর" },
 ];
 
-const SERVICES = [
-  {
-    icon: Megaphone,
-    title: "Facebook বিজ্ঞাপন",
-    text: "সঠিক মানুষের কাছে আপনার বিজ্ঞাপন পৌঁছে দিই, যাতে মেসেজ, লিড আর বিক্রি বাড়ে।",
-    points: ["অডিয়েন্স ও বাজেট পরিকল্পনা", "ক্যাম্পেইন সেটআপ ও নিয়মিত দেখাশোনা", "লাইভ রিপোর্ট লিংক"],
-  },
-  {
-    icon: Palette,
-    title: "গ্রাফিক্স ডিজাইন",
-    text: "বিজ্ঞাপন, পোস্ট আর ব্র্যান্ডের জন্য এমন ডিজাইন, যা স্ক্রল থামিয়ে দেয়।",
-    points: ["বিজ্ঞাপন ও সোশ্যাল পোস্ট", "লোগো ও ব্র্যান্ড আইডেন্টিটি", "ব্যানার ও প্রিন্ট ডিজাইন"],
-  },
-  {
-    icon: Globe,
-    title: "ওয়েব ডেভেলপমেন্ট",
-    text: "দ্রুত, নিরাপদ আর মোবাইলে সুন্দর দেখায় এমন ব্যবসার ওয়েবসাইট।",
-    points: ["কোম্পানি ও ল্যান্ডিং পেজ", "ই-কমার্স ওয়েবসাইট", "Google-এ খুঁজে পাওয়ার উপযোগী"],
-  },
-  {
-    icon: AppWindow,
-    title: "ওয়েব অ্যাপ ডেভেলপমেন্ট",
-    text: "আপনার ব্যবসার কাজ সহজ করার জন্য নিজস্ব সফটওয়্যার, যা ফোনে অ্যাপের মতো ইনস্টল করা যায়।",
-    points: ["ড্যাশবোর্ড ও ম্যানেজমেন্ট সিস্টেম", "ক্লায়েন্ট পোর্টাল", "ফোনে ইনস্টলযোগ্য অ্যাপ"],
-  },
-  {
-    icon: PenLine,
-    title: "কন্টেন্ট সার্ভিস",
-    text: "পেজের পোস্ট আর বিজ্ঞাপনের লেখা, যা কাস্টমারের ভাষায় কথা বলে।",
-    points: ["পোস্ট ও ক্যাপশন লেখা", "বিজ্ঞাপনের কপি", "কন্টেন্ট ক্যালেন্ডার"],
-  },
-];
 
 const TRUST = [
   { icon: BadgeCheck, label: "সব সংখ্যা সরাসরি Meta থেকে" },
@@ -89,14 +47,8 @@ const TRUST = [
 ];
 
 /** What Facebook ads management includes (our core service). */
-const ADS_INCLUDED = [
-  { icon: Crosshair, title: "সঠিক অডিয়েন্স", text: "বয়স, এলাকা, আগ্রহ আর আগের কাস্টমার দেখে ঠিক মানুষদের কাছে বিজ্ঞাপন পৌঁছাই।" },
-  { icon: MessageCircle, title: "মেসেজ ক্যাম্পেইন", text: "Messenger আর WhatsApp-এ সরাসরি কাস্টমারের মেসেজ আনার ক্যাম্পেইন।" },
-  { icon: ShoppingBag, title: "সেলস ক্যাম্পেইন", text: "ওয়েবসাইটে বিক্রির জন্য Pixel ও Conversions API সেটআপ, যাতে প্রতিটি পারচেজ গোনা হয়।" },
-  { icon: Repeat, title: "রিটার্গেটিং", text: "যারা পেজ বা সাইট দেখে চলে গেছে, তাদের আবার বিজ্ঞাপন দেখিয়ে ফিরিয়ে আনি।" },
-  { icon: FlaskConical, title: "ক্রিয়েটিভ টেস্টিং", text: "একাধিক ছবি, ভিডিও আর লেখা পরীক্ষা করে যেটা ভালো চলে সেটায় বাজেট বাড়াই।" },
-  { icon: Gauge, title: "প্রতিদিন দেখাশোনা", text: "খরচ, রেজাল্ট আর প্রতি রেজাল্টের খরচ রোজ দেখে দরকার মতো বদলাই।" },
-];
+const ADS_INCLUDED = serviceBySlug("facebook-ads")!.included;
+
 
 /** Kinds of businesses we run ads for. */
 const INDUSTRIES = [
@@ -202,11 +154,21 @@ function JsonLd() {
   const sameAs = [facebookLink()].filter(Boolean);
   const data = {
     "@context": "https://schema.org",
-    "@type": "Organization",
+    "@type": "ProfessionalService",
     name: BRAND.name,
     description: "ডিজিটাল মার্কেটিং এজেন্সি: Facebook বিজ্ঞাপন, গ্রাফিক্স ডিজাইন, ওয়েব ও ওয়েব অ্যাপ ডেভেলপমেন্ট, কন্টেন্ট সার্ভিস।",
     url: siteUrl(),
     logo: `${siteUrl()}/brand/next-digital-logo.png`,
+    image: `${siteUrl()}/brand/next-digital-logo.png`,
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: BRAND.address.street,
+      addressLocality: `${BRAND.address.area}, ${BRAND.address.city}`,
+      postalCode: BRAND.address.postalCode,
+      addressCountry: BRAND.address.country,
+    },
+    areaServed: "BD",
+    ...(BRAND.whatsappNumber ? { telephone: `+${BRAND.whatsappNumber}` } : {}),
     ...(sameAs.length ? { sameAs } : {}),
     ...(BRAND.whatsappNumber
       ? { contactPoint: { "@type": "ContactPoint", telephone: `+${BRAND.whatsappNumber}`, contactType: "customer service", availableLanguage: ["bn", "en"] } }
@@ -310,9 +272,7 @@ function PhoneMockup() {
 
 export function HomeScreen() {
   const wa = whatsappLink(`হ্যালো ${BRAND.name}, আমি আপনাদের সার্ভিস নিয়ে কথা বলতে চাই।`);
-  const fb = facebookLink();
   const ms = messengerLink();
-  const phone = BRAND.whatsappNumber ? `+${BRAND.whatsappNumber.replace(/^(\d{3})(\d{4})(\d+)$/, "$1 $2-$3")}` : null;
 
   return (
     <div className="flex min-h-screen flex-col overflow-x-clip bg-ink-950 text-white">
@@ -366,8 +326,8 @@ export function HomeScreen() {
         <section id="services" className={container + " scroll-mt-20 py-20 sm:py-28"}>
           <SectionHead eyebrow="আমাদের সার্ভিস" title="এক জায়গায় আপনার ব্যবসার সব ডিজিটাল কাজ" text="আইডিয়া থেকে ডিজাইন, ওয়েবসাইট থেকে বিজ্ঞাপন, পুরো কাজটা আমরা একসাথে সামলাই।" />
           <div className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {SERVICES.map(({ icon: Icon, title, text, points }, i) => {
-              const link = whatsappLink(`হ্যালো ${BRAND.name}, আমি "${title}" সার্ভিস নিয়ে জানতে চাই।`);
+            {SERVICES.map(({ slug, icon: Icon, title, text, points }, i) => {
+              const link = `/services/${slug}`;
               return (
                 <article key={title} className="reveal group relative flex flex-col rounded-2xl border border-white/[.08] bg-gradient-to-b from-white/[.04] to-transparent p-7 transition hover:-translate-y-1 hover:border-brand/40">
                   <div className="flex items-start justify-between">
@@ -385,11 +345,10 @@ export function HomeScreen() {
                       </li>
                     ))}
                   </ul>
-                  {link && (
-                    <a href={link} target="_blank" rel="noopener noreferrer" className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-white transition group-hover:text-brand">
-                      বিস্তারিত জানুন <ArrowUpRight className="h-4 w-4" />
-                    </a>
-                  )}
+                  <a href={link} className="mt-auto inline-flex items-center gap-1.5 pt-6 text-sm font-semibold text-white transition group-hover:text-brand">
+                    বিস্তারিত দেখুন <ArrowRight className="h-4 w-4" />
+                    <span className="absolute inset-0" aria-hidden="true" />
+                  </a>
                 </article>
               );
             })}
@@ -415,7 +374,7 @@ export function HomeScreen() {
               <a href="#audit" className={btnGhost + " w-fit shrink-0"}>ফ্রি অডিট নিন <ArrowRight className="h-4 w-4" /></a>
             </div>
             <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {ADS_INCLUDED.map(({ icon: Icon, title, text }) => (
+              {ADS_INCLUDED.map(({ icon: Icon = Check, title, text }) => (
                 <article key={title} className="reveal flex gap-4 rounded-2xl border border-white/[.08] bg-ink-950 p-6">
                   <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand/10 text-brand ring-1 ring-brand/20"><Icon className="h-5 w-5" /></span>
                   <div>
@@ -557,62 +516,12 @@ export function HomeScreen() {
               </div>
             </div>
           </div>
+          <OfficeCard className="reveal mt-6" />
         </section>
       </main>
 
-      {wa && (
-        <a href={wa} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp-এ মেসেজ দিন" className="fixed bottom-5 right-5 z-40 hidden h-14 w-14 sm:inline-flex items-center justify-center rounded-full bg-[#25D366] text-white shadow-[0_12px_30px_-8px_rgba(37,211,102,.7)] transition hover:scale-105 [padding-bottom:env(safe-area-inset-bottom)]">
-          <WhatsAppIcon className="h-7 w-7" />
-        </a>
-      )}
-
-      {/* Mobile action bar */}
-      <div className="fixed inset-x-0 bottom-0 z-40 flex gap-2 border-t border-white/10 bg-ink-950/95 px-4 pb-[max(.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur sm:hidden">
-        <a href="#audit" className="inline-flex h-12 flex-1 items-center justify-center rounded-xl bg-brand text-[15px] font-semibold text-white">ফ্রি অডিট</a>
-        {wa && (
-          <a href={wa} target="_blank" rel="noopener noreferrer" className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-[#25D366] text-[15px] font-semibold text-white">
-            <WhatsAppIcon className="h-5 w-5" /> WhatsApp
-          </a>
-        )}
-      </div>
-
-      {/* Footer */}
-      <footer className="border-t border-white/5 bg-black/40 pb-20 sm:pb-0">
-        <div className={container + " grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr]"}>
-          <div>
-            <Logo className="!h-9" />
-            <p className="mt-4 max-w-sm text-sm leading-relaxed text-zinc-400">{BRAND.tagline} ডিজাইন, ওয়েব আর কন্টেন্টসহ আপনার ব্যবসার সব ডিজিটাল কাজের পার্টনার।</p>
-          </div>
-          <div>
-            <h3 className="text-sm font-semibold text-white">সার্ভিস</h3>
-            <ul className="mt-4 space-y-2.5">
-              {SERVICES.map((s) => (
-                <li key={s.title}><a href="#services" className="text-sm text-zinc-400 transition hover:text-white">{s.title}</a></li>
-              ))}
-            </ul>
-          </div>
-          <div>
-            <h3 className="text-sm font-semibold text-white">যোগাযোগ</h3>
-            <ul className="mt-4 space-y-2.5 text-sm">
-              {wa && phone && (
-                <li><a href={wa} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-zinc-400 transition hover:text-white"><WhatsAppIcon className="h-4 w-4" /> {phone}</a></li>
-              )}
-              {fb && (
-                <li><a href={fb} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-zinc-400 transition hover:text-white"><ArrowUpRight className="h-4 w-4" /> Facebook পেজ</a></li>
-              )}
-              {ms && (
-                <li><a href={ms} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-zinc-400 transition hover:text-white"><ArrowUpRight className="h-4 w-4" /> Messenger</a></li>
-              )}
-            </ul>
-          </div>
-        </div>
-        <div className="border-t border-white/5">
-          <div className={container + " flex flex-col items-center justify-between gap-3 py-6 text-xs text-zinc-500 sm:flex-row"}>
-            <p>© {BRAND.name}. সর্বস্বত্ব সংরক্ষিত।</p>
-            <a href="/login" className="transition hover:text-zinc-300">অ্যাডমিন লগইন</a>
-          </div>
-        </div>
-      </footer>
+      <SiteActions />
+      <SiteFooter />
     </div>
   );
 }

@@ -22,6 +22,7 @@ function scrollToHash(hash: string) {
 /** Sticky homepage header: smooth section links, active-section highlight, mobile menu. */
 export function HomeHeader({ nav, whatsapp }: { nav: NavItem[]; whatsapp: string | null }) {
   const [open, setOpen] = useState(false);
+  const onHome = nav.every((n) => n.href.startsWith("#"));
   const [active, setActive] = useState<string | null>(null);
   const [scrolled, setScrolled] = useState(false);
 
@@ -31,11 +32,12 @@ export function HomeHeader({ nav, whatsapp }: { nav: NavItem[]; whatsapp: string
       // The active section is the last one whose top has passed under the header.
       let current: string | null = null;
       for (const n of nav) {
+        if (!n.href.startsWith("#")) continue;
         const el = document.querySelector(n.href);
         if (el && el.getBoundingClientRect().top - HEADER_OFFSET - 40 <= 0) current = n.href;
       }
       const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
-      setActive(atBottom ? nav[nav.length - 1].href : current);
+      setActive(atBottom && nav[nav.length - 1].href.startsWith("#") ? nav[nav.length - 1].href : current);
     };
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
     onScroll();
@@ -45,8 +47,10 @@ export function HomeHeader({ nav, whatsapp }: { nav: NavItem[]; whatsapp: string
   }, [nav]);
 
   const go = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
-    e.preventDefault();
     setOpen(false);
+    // Links to another page (e.g. "/#services" from a service page) just navigate.
+    if (!href.startsWith("#")) return;
+    e.preventDefault();
     // Let the mobile panel close first so the page height is final.
     requestAnimationFrame(() => scrollToHash(href));
   };
@@ -58,7 +62,7 @@ export function HomeHeader({ nav, whatsapp }: { nav: NavItem[]; whatsapp: string
     <header className={"sticky top-0 z-50 border-b bg-ink-950/85 backdrop-blur-xl transition-shadow " + (scrolled ? "border-white/10 shadow-[0_8px_30px_-12px_rgba(0,0,0,.8)]" : "border-white/5")}>
       <div aria-hidden="true" className="h-0.5 w-full bg-gradient-to-r from-brand-600 via-brand to-brand-600" />
       <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-6 px-5 sm:px-8">
-        <a href="#top" onClick={(e) => go(e, "#top")} aria-label="Next Digital, উপরে যান"><Logo className="!h-8 sm:!h-9" /></a>
+        <a href={onHome ? "#top" : "/"} onClick={(e) => go(e, onHome ? "#top" : "/")} aria-label={onHome ? "Next Digital, উপরে যান" : "Next Digital হোমপেজ"}><Logo className="!h-8 sm:!h-9" /></a>
 
         <nav aria-label="মূল মেনু" className="hidden items-center gap-8 lg:flex">
           {nav.map((n) => (
